@@ -40,7 +40,7 @@
 	<ol class="divide-y divide-border border-y">
 		{#each $form.slots.keys() as i (i)}
 			<li
-				class="grid grid-cols-[1.5rem_1fr_6.5rem_auto] items-start gap-x-2 py-2 transition-colors {highlight ===
+				class="grid grid-cols-[1.75rem_1fr_6.5rem_auto] items-start gap-x-2 py-2 transition-colors {highlight ===
 				i
 					? 'bg-accent'
 					: ''}"
@@ -49,7 +49,9 @@
 				onfocusin={() => (highlight = i)}
 				onfocusout={() => (highlight = null)}
 			>
-				<span class="pt-1.5 text-right font-heading text-lg text-muted-foreground tabular-nums">
+				<span
+					class="mt-1 grid size-7 place-items-center border border-primary/60 bg-primary/15 font-heading text-base font-semibold tabular-nums"
+				>
 					{i + 1}
 				</span>
 				<Field
@@ -69,11 +71,11 @@
 					decimals={1}
 					inputAttrs={{ 'data-slot-depth': String(i) }}
 				/>
-				<div class="flex">
+				<div class="flex pt-1">
 					<Button
 						type="button"
 						variant="ghost"
-						size="icon"
+						size="icon-sm"
 						aria-label={m.slot_move_up({ n: i + 1 })}
 						data-move="{i}--1"
 						disabled={i === 0}
@@ -84,7 +86,7 @@
 					<Button
 						type="button"
 						variant="ghost"
-						size="icon"
+						size="icon-sm"
 						aria-label={m.slot_move_down({ n: i + 1 })}
 						data-move="{i}-1"
 						disabled={i === $form.slots.length - 1}
@@ -95,7 +97,7 @@
 					<Button
 						type="button"
 						variant="ghost"
-						size="icon"
+						size="icon-sm"
 						aria-label={m.slot_remove({ n: i + 1 })}
 						disabled={$form.slots.length === 1}
 						onclick={() => ($form.slots = removeSlot($form.slots, i))}

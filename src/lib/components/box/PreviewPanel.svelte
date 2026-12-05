@@ -44,9 +44,9 @@
 	});
 </script>
 
-<div class="space-y-4">
+<div class="flex h-full flex-col gap-4">
 	<div
-		class="relative h-[40vh] min-h-64 overflow-hidden border bg-card lg:h-96"
+		class="relative h-[40vh] min-h-64 overflow-hidden border bg-card lg:h-auto lg:min-h-0 lg:flex-1"
 		data-testid="preview"
 		data-ready={built && Scene ? 'true' : 'false'}
 		data-slots={built?.box.slots.length}

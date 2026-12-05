@@ -29,6 +29,7 @@ test('add, remove and reorder slots', async ({ page }) => {
 
 	await page.getByRole('button', { name: 'Move slot 3 up' }).click();
 	await expect(depth(page, 2)).toHaveValue('4.2');
+	await expect(page.getByRole('button', { name: 'Move slot 2 up' })).toBeFocused();
 	await page.getByRole('button', { name: 'Move slot 1 down' }).click();
 	await expect(depth(page, 1)).toHaveValue('4.2');
 	await expect(depth(page, 2)).toHaveValue('10.0');

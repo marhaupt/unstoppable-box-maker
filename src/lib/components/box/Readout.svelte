@@ -7,21 +7,22 @@
 
 	let { box, stale = false }: { box: Box; stale?: boolean } = $props();
 	const size = $derived(boxSize(box));
+	const text = $derived(size.map(formatMm).join(' × '));
 </script>
 
-<div class="border-l-4 border-primary pl-4 {stale ? 'opacity-50' : ''}">
-	<p class="text-xs font-semibold tracking-widest text-muted-foreground uppercase">
-		{m.size_label()}
-	</p>
-	<p class="font-heading text-4xl font-semibold tracking-wide tabular-nums" data-testid="size-mm">
-		{size.map(formatMm).join(' × ')}
-		<span class="text-xl text-muted-foreground">{m.unit_mm()}</span>
-	</p>
+<div class="scoreboard border-2 border-primary/60 px-4 py-3 {stale ? 'opacity-50' : ''}">
+	<p class="text-xs font-semibold tracking-widest uppercase opacity-80">{m.size_label()}</p>
 	<p
-		class="text-sm text-muted-foreground tabular-nums"
-		title={m.size_inches_note()}
-		data-testid="size-in"
+		class="font-heading text-3xl font-semibold tracking-wide tabular-nums sm:text-5xl"
+		data-testid="size-mm"
 	>
+		<!-- Re-created on change so the digits tick in; reduced motion skips it. -->
+		{#key text}<span class="inline-block motion-safe:animate-[tick_250ms_ease-out]">
+				{text}
+			</span>{/key}
+		<span class="text-xl opacity-75">{m.unit_mm()}</span>
+	</p>
+	<p class="scoreboard-dim text-sm tabular-nums" title={m.size_inches_note()} data-testid="size-in">
 		{m.size_inches({
 			w: formatInches(size[0]),
 			l: formatInches(size[1]),

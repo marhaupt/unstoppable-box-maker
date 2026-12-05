@@ -24,6 +24,27 @@ test('phone viewport has no horizontal scroll and a sticky download bar', async 
 	await expect(page.getByRole('button', { name: 'Download STL' })).toBeInViewport();
 });
 
+test('phone: the sticky bar never covers a focused field or the footer', async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto('/', { waitUntil: 'networkidle' });
+	const barTop = () =>
+		page.getByRole('button', { name: 'Download STL' }).evaluate((el) => {
+			let bar = el.parentElement;
+			while (bar && getComputedStyle(bar).position !== 'fixed') bar = bar.parentElement;
+			return bar!.getBoundingClientRect().top;
+		});
+	await page.getByRole('button', { name: 'Advanced' }).click();
+	await page.getByLabel('Window corner chamfer').focus();
+	const field = await page.getByLabel('Window corner chamfer').boundingBox();
+	expect(field!.y + field!.height).toBeLessThanOrEqual(await barTop());
+	await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+	const textBottom = await page.getByText(/Unofficial fan tool/).evaluate((el) => {
+		const r = el.getBoundingClientRect();
+		return r.bottom - parseFloat(getComputedStyle(el).paddingBottom);
+	});
+	expect(textBottom).toBeLessThanOrEqual(await barTop());
+});
+
 test('page has a title and description', async ({ page }) => {
 	await page.goto('/');
 	await expect(page).toHaveTitle('Unstoppable Inserts');

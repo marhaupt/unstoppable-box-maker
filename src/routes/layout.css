@@ -31,7 +31,7 @@
 	--preview-grid: oklch(0.89 0.01 80);
 	--preview-grid-mid: oklch(0.79 0.015 80);
 	--border: oklch(0.86 0.012 80);
-	--input: oklch(0.72 0.015 80);
+	--input: oklch(0.62 0.015 80);
 	--ring: oklch(0.6 0.16 70);
 	--chart-1: oklch(0.87 0 0);
 	--chart-2: oklch(0.556 0 0);
@@ -50,19 +50,19 @@
 }
 
 .dark {
-	--background: oklch(0.17 0.008 60);
+	--background: oklch(0.15 0.006 50);
 	--foreground: oklch(0.95 0.01 85);
-	--card: oklch(0.21 0.01 60);
+	--card: oklch(0.2 0.008 50);
 	--card-foreground: oklch(0.95 0.01 85);
-	--popover: oklch(0.21 0.01 60);
+	--popover: oklch(0.22 0.008 50);
 	--popover-foreground: oklch(0.95 0.01 85);
-	--primary: oklch(0.82 0.16 82);
-	--primary-foreground: oklch(0.2 0.02 60);
-	--secondary: oklch(0.27 0.01 60);
+	--primary: oklch(0.8 0.17 72);
+	--primary-foreground: oklch(0.18 0.02 60);
+	--secondary: oklch(0.27 0.008 50);
 	--secondary-foreground: oklch(0.95 0.01 85);
-	--muted: oklch(0.26 0.01 60);
+	--muted: oklch(0.25 0.008 50);
 	--muted-foreground: oklch(0.72 0.015 75);
-	--accent: oklch(0.31 0.045 80);
+	--accent: oklch(0.33 0.06 70);
 	--accent-foreground: oklch(0.95 0.01 85);
 	--destructive: oklch(0.72 0.17 25);
 	--warning: oklch(0.82 0.15 85);
@@ -71,9 +71,9 @@
 	--preview-edge: oklch(0.22 0.01 60);
 	--preview-grid: oklch(0.27 0.01 60);
 	--preview-grid-mid: oklch(0.37 0.012 60);
-	--border: oklch(0.32 0.012 60);
-	--input: oklch(0.45 0.014 60);
-	--ring: oklch(0.82 0.16 82);
+	--border: oklch(0.31 0.01 50);
+	--input: oklch(0.52 0.014 60);
+	--ring: oklch(0.8 0.17 72);
 	--chart-1: oklch(0.87 0 0);
 	--chart-2: oklch(0.556 0 0);
 	--chart-3: oklch(0.439 0 0);
@@ -142,10 +142,47 @@
 	}
 	html {
 		@apply font-sans;
+		/* Keeps a focused field clear of the sticky phone bar. */
+		scroll-padding-bottom: 6rem;
 	}
 	h1,
 	h2,
 	h3 {
 		@apply font-heading font-semibold tracking-wide uppercase;
+	}
+}
+
+@layer components {
+	/* The masthead is dark stone in both themes, with faint scanlines like a studio monitor. */
+	.masthead {
+		background-color: oklch(0.17 0.007 50);
+		background-image: repeating-linear-gradient(
+			0deg,
+			transparent 0 2px,
+			oklch(1 0 0 / 0.04) 2px 3px
+		);
+		color: oklch(0.96 0.01 85);
+	}
+	/* Scoreboard: lit amber digits on black glass, the same in light and dark. */
+	.scoreboard {
+		background-color: oklch(0.14 0.006 50);
+		background-image: repeating-linear-gradient(
+			0deg,
+			transparent 0 2px,
+			oklch(1 0 0 / 0.035) 2px 3px
+		);
+		color: oklch(0.82 0.17 75);
+		text-shadow: 0 0 14px oklch(0.8 0.17 72 / 0.35);
+	}
+	.scoreboard-dim {
+		color: oklch(0.78 0.01 70);
+		text-shadow: none;
+	}
+}
+
+@keyframes tick {
+	from {
+		opacity: 0.35;
+		transform: translateY(-3px);
 	}
 }

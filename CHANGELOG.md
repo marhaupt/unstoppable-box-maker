@@ -10,6 +10,7 @@
 - Download STL button (disabled while the input is invalid) with a note that the bottom window needs supports.
 - New look: dark stone and amber theme in light and dark, phone layout with a sticky download bar, page title, description and favicon.
 - 3D preview now looks from above at the open slots and cut-out, with crisp edge lines, better lighting, a clearly tinted slot while you edit it, and a reset view button.
+- Desktop layout makes the 3D preview the hero beside a narrower form; new dark stone and amber look with a scanline masthead, scoreboard-style size readout and numbered slot badges; the phone layout keeps the last content and focused fields clear of the download bar.
 
 ### Fixed
 

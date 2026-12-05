@@ -82,9 +82,11 @@
 	<meta property="og:type" content="website" />
 </svelte:head>
 
-<div class="flex min-h-screen flex-col">
-	<header class="border-t-4 border-b border-primary bg-card">
-		<div class="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+<div class="flex min-h-svh flex-col">
+	<header class="masthead border-t-4 border-b border-t-primary border-b-primary/40">
+		<div
+			class="mx-auto flex h-14 w-full max-w-[1600px] items-center justify-between gap-4 px-4 sm:h-16 sm:px-6"
+		>
 			<h1 class="flex items-center gap-2.5 text-2xl font-bold tracking-wider sm:text-4xl">
 				<PackageIcon
 					class="size-8 bg-primary p-1 text-primary-foreground sm:size-9"
@@ -92,22 +94,30 @@
 				/>
 				{m.app_title()}
 			</h1>
-			<Button onclick={toggleMode} variant="outline" size="icon" aria-label={m.theme_toggle()}>
+			<Button
+				onclick={toggleMode}
+				variant="outline"
+				size="icon"
+				class="border-white/25 bg-transparent text-inherit hover:bg-white/10 hover:text-inherit dark:border-white/25 dark:bg-transparent dark:hover:bg-white/10"
+				aria-label={m.theme_toggle()}
+			>
 				<SunIcon class="dark:hidden" />
 				<MoonIcon class="hidden dark:block" />
 			</Button>
 		</div>
 	</header>
 	<main
-		class="mx-auto grid w-full max-w-6xl flex-1 gap-6 px-4 pt-4 pb-28 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] lg:gap-12 lg:pt-8 lg:pb-8"
+		class="mx-auto grid w-full max-w-[1600px] flex-1 gap-6 px-4 pt-4 pb-6 sm:px-6 lg:grid-cols-[minmax(26rem,30rem)_minmax(0,1fr)] lg:gap-8 lg:pt-6"
 	>
-		<aside class="lg:sticky lg:top-6 lg:order-last lg:self-start">
+		<aside class="lg:sticky lg:top-4 lg:order-last lg:h-[calc(100svh-6.5rem)] lg:min-h-[30rem]">
 			<PreviewPanel {box} fallback={lastBox} {highlight} />
 		</aside>
 		<BoxForm {sf} bind:highlight bind:advancedOpen />
 	</main>
 	<footer class="border-t">
-		<p class="mx-auto w-full max-w-6xl px-4 py-4 text-sm text-muted-foreground sm:px-6">
+		<p
+			class="mx-auto w-full max-w-[1600px] px-4 py-4 text-sm text-muted-foreground max-lg:pb-24 sm:px-6"
+		>
 			{m.footer_disclaimer()}
 		</p>
 	</footer>
