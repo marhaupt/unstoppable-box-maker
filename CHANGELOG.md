@@ -5,6 +5,7 @@
 ### Functional
 
 - Form to pick a preset, edit slots (add, remove, reorder) and advanced sizes, with the box size shown in mm and inches.
+- Live 3D preview of the box that follows the form, highlights the slot you edit and keeps the last valid box while the input is invalid.
 
 ### Fixed
 

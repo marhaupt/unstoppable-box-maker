@@ -6,7 +6,7 @@
 	import { superForm } from 'sveltekit-superforms';
 	import { valibotClient } from 'sveltekit-superforms/adapters';
 	import BoxForm from '#lib/components/box/BoxForm.svelte';
-	import Readout from '#lib/components/box/Readout.svelte';
+	import PreviewPanel from '#lib/components/box/PreviewPanel.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { BoxSchema } from '#lib/box/schema.js';
 	import type { Box } from '#lib/box/types.js';
@@ -58,7 +58,7 @@
 	>
 		<BoxForm {sf} bind:highlight bind:advancedOpen />
 		<aside class="lg:sticky lg:top-6 lg:self-start">
-			<Readout box={lastBox} stale={!box} />
+			<PreviewPanel {box} fallback={lastBox} {highlight} />
 		</aside>
 	</main>
 	<footer class="border-t px-6 py-3 text-sm text-muted-foreground">{m.footer_disclaimer()}</footer>
