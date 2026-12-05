@@ -7,6 +7,12 @@ You enter only slot depths in millimetres. The app builds the box in your browse
 preview and downloads one STL per box. There is no server; the whole box lives in the URL hash, so a
 link shares it.
 
+![Unstoppable Inserts: slot form, 3D preview and box size](docs/screenshot.png)
+
+## How it works
+
+The geometry is built in your browser with [manifold-3d](https://github.com/elalish/manifold) (WASM), so nothing is uploaded. The link holds the whole box, and the builder is validated against the reference models made in Fusion.
+
 ## Features
 
 - Any number of slots, each with a depth and an optional name; add, remove, reorder

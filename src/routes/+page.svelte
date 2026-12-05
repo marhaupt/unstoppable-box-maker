@@ -92,6 +92,10 @@
 	<meta property="og:title" content={m.app_title()} />
 	<meta property="og:description" content={m.app_description()} />
 	<meta property="og:type" content="website" />
+	<!-- TODO: needs the absolute URL of the deployed domain to work on most platforms. -->
+	<meta property="og:image" content="/og.png" />
+	<meta name="twitter:card" content="summary_large_image" />
+	<meta name="twitter:image" content="/og.png" />
 </svelte:head>
 
 <div class="flex min-h-svh flex-col max-lg:pb-24">

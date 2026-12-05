@@ -12,6 +12,8 @@
 - 3D preview now looks from above at the open slots and cut-out, with crisp edge lines, better lighting, a clearly tinted slot while you edit it, and a reset view button.
 - Desktop layout makes the 3D preview the hero beside a narrower form; new dark stone and amber look with a scanline masthead, scoreboard-style size readout and numbered slot badges; the phone layout keeps the last content and focused fields clear of the download bar.
 
+- Shared links show a preview image and a large card on social networks and chats.
+
 ### Fixed
 
 - Millimetre fields always show a dot and one decimal (10.0, 4.2) whatever the browser language, and accept a comma when typing.
