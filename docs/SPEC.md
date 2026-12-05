@@ -1,0 +1,138 @@
+# Unstoppable Inserts — product spec
+
+## Goal
+
+- Web app that generates STL card boxes for board game inserts of the Unstoppable system (original
+  Unstoppable, Dungeon Crawler Carl: Unstoppable, other games and expansions on that system).
+- For players with another game or expansions who need different slots.
+- No server: geometry and STL are made in the browser. Output is STL only (one box = one STL).
+- Unofficial fan tool, not affiliated with the publishers; the footer says so. No game logos or art.
+
+## Box shape
+
+One parametric shape covers every box.
+
+- Cuboid: width W, length L = 102 mm (long card side), height H = 71.8 mm (floor 1.6 + walls 70.2).
+- N slots side by side along the width, each with its own depth d_i. Slot length = L − 2 × wall =
+  98.8 mm, open at the top.
+- Walls 1.6 mm between slots and at both ends: **W = Σ d_i + (N + 1) × wall**.
+- Finger cut-out at the top goes through all walls over the full width (profile in the length × height
+  plane):
+  - U 38 mm deep from the top edge, centred on the length.
+  - U side walls 63.28 mm apart (along length from 19.36 to 82.64).
+  - U bottom corners chamfered 8 × 8 mm at 45°.
+  - Top edge widened by an 8 × 8 mm chamfer, so the opening at the top runs from 11.36 to 90.64.
+- Bottom window: from the bottom of the box up to 17.6 mm, same width 63.28 mm (19.36 to 82.64), top
+  corners chamfered 8 × 8 mm. Cuts through all walls and the floor, so the box is open underneath.
+- All dimensions (wall, length, height, cut-out and window sizes) are parameters, exposed in an
+  "Advanced" section with the defaults above (another game may have other cards or box).
+- Print orientation: floor on the bed, slots up. STL is Z-up, floor at Z = 0.
+- The bottom window roof (17.6 mm above the bed) needs supports; the user adds them in the slicer. The UI
+  shows a short note.
+
+### Profile in the length × height plane
+
+Looking along the width axis (L horizontal, H vertical, defaults, not to scale):
+
+```
+ L = 0                                              L = 102
+  |<-8->|                                    |<-8->|
+  +-----+                                    +-----+   <- H = 71.8 (top edge)
+   \    :                                    :    /
+    \   :<------------ 63.28 --------------->:   /       top chamfer 8 x 8
+     \  +------------------------------------+  /        (opening 11.36 .. 90.64)
+      | |                                    | |
+      | |             cut-out                | |         38 mm deep from the top
+      | |                                    | |         (U walls at 19.36 / 82.64)
+      | +\                                  /+ |
+      |   \  chamfer 8 x 8                 /   |
+      |    +------------------------------+    |   <- H - 38 = 33.8 (U bottom)
+      |                                        |
+      |            solid wall                  |
+      |                                        |
+      |     +------------------------------+   |   <- 17.6 (window roof)
+      |    /                                \  |
+      |   /       bottom window (open)       \ |   window top corners chamfered 8 x 8
+      |  |<-------------- 63.28 ------------->||
+  ----+--+                                    +--+---- H = 0 (floor underside)
+```
+
+The window and cut-out share the same width (63.28 mm) and centre; both cut through every wall over
+the full box width. The window also cuts through the floor.
+
+## Input
+
+- Only slot depths in mm (never card counts: sleeves, double-sleeving etc. make counts useless).
+- Any number of slots: a row per slot; add, remove, reorder. Each slot has an optional name (helps
+  orientation, part of the shared link).
+- Box name (optional) is also part of the state.
+- mm inputs with 1 decimal place.
+- Presets grouped by game, depths in this order (names from the modelling session's README where known):
+  - Dungeon Crawler Carl: Unstoppable
+    - characters + starting: 5.5 ×6 (characters), 10.6 (build-your-own), 8.5, 8.5 (starting)
+    - core + upgrades: core 1–6: 8.5, 10.5, 9.0, 8.5, 8.6, 6.3; upgrades 17.9; additional thread 8.1;
+      stairs 2.4
+    - floor 1: thread 1 10.0, boss 1 4.2
+    - floor 2: thread 2 8.1, boss 2 7.4
+    - floor 3: thread 3 10.0, quest 3 11.3
+    - floor 4: thread 4 10.7, boss 4 3.5
+  - Unstoppable (original) — no slot names known
+    - characters + starting: 6.5 ×6, 8.5, 8.5
+    - core + upgrades: 11.3, 12.6, 11.3, 11.3, 9.1, 9.3, 17.9
+    - threats: 9.2, 9.2, 9.2
+    - boss: 15.2, 9.5, 9.5
+    - extra: 10.6
+- Presets live in ONE data file so games and expansions are easy to add.
+- Show the resulting width W live (and L × H). Only one box per state; no multi-box sums.
+- Validation: positive depths, sane min/max (0.5–100 mm), max 30 slots, names ≤ 40 chars; warn (don't
+  block) when W > 256 mm (common bed size).
+
+## State in URL
+
+- The whole box state (name, slots with names and depths, non-default advanced params) lives in the URL
+  hash, compact and encoded: format version prefix + JSON → deflate (`CompressionStream`) → base64url.
+- A link fully defines the box and can be shared.
+- Invalid hash → fall back to the default box with a non-blocking notice.
+
+## Security
+
+The decoded hash is untrusted input.
+
+- Validate with the SAME valibot schema as the form.
+- Length limit on the raw hash; decompressed size cap (zip bomb).
+- Numbers clamped or rejected; control characters stripped from names.
+- Names are rendered only as text (never `{@html}`); the download filename is sanitised.
+
+## Output and UX
+
+- Live 3D preview updating with parameters.
+- STL download with a sensible filename (box name or preset, else `<N>-slots-<W>mm`).
+- Light / dark mode (system default + toggle).
+- Good UX and looks; headings in a tall narrow face (Barlow Condensed), body Inter; self-hosted fonts.
+- All UI strings in one file (`messages/en.json`), ready for localisation; only EN now.
+- mm vs inches: decided by research (see docs).
+
+## Tech
+
+- SvelteKit (Svelte 5) + adapter-static, prerendered shell, everything else client side. Vercel later.
+- shadcn-svelte (Bits UI, Tailwind v4), sveltekit-superforms + formsnap (SPA mode) + valibot.
+- manifold-3d (WASM, Apache-2.0) for geometry; three.js / Threlte for the preview; own binary STL writer.
+- Paraglide JS for messages. pnpm. Vitest unit tests, Playwright e2e. ESLint + Prettier + svelte-check.
+- License MIT. Public GitHub repo later.
+
+## Verification
+
+Reference STLs from Fusion live in `tests/fixtures/reference/DCC_*.stl` (Y-up: height is Y with the
+floor at Y = −1.6, length 102 is Z, width is X 0..W). Rotate and shift before comparing.
+
+| Reference           | Triangles | W (mm) | Volume (mm³) |
+| ------------------- | --------- | ------ | ------------ |
+| CHARACTERS+STARTING | 752       | 76.6   | 79275.2      |
+| CORE+UPGRADES       | 752       | 95.8   | 84777.8      |
+| FLOOR_1             | 220       | 19.0   | 22641.9      |
+| FLOOR_2             | 220       | 20.3   | 23014.5      |
+| FLOOR_3             | 220       | 26.1   | 24676.7      |
+| FLOOR_4             | 220       | 19.0   | 22641.9      |
+
+App output must match dimensions, volume and the shape of the cut-out and window exactly (within float
+tolerance).
