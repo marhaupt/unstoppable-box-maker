@@ -1,9 +1,9 @@
-export interface Slot {
+export type Slot = {
 	name: string;
 	depth: number; // mm
-}
+};
 
-export interface Advanced {
+export type Advanced = {
 	wall: number;
 	floor: number;
 	length: number;
@@ -15,10 +15,10 @@ export interface Advanced {
 	windowHeight: number;
 	windowWidth: number;
 	windowChamfer: number;
-}
+};
 
-export interface Box {
+export type Box = {
 	name: string;
 	slots: Slot[];
 	advanced: Advanced;
-}
+};
