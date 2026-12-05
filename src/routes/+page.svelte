@@ -1,5 +1,7 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { toggleMode } from 'mode-watcher';
+	import { toast } from 'svelte-sonner';
 	import * as v from 'valibot';
 	import MoonIcon from '@lucide/svelte/icons/moon';
 	import SunIcon from '@lucide/svelte/icons/sun';
@@ -8,7 +10,10 @@
 	import BoxForm from '#lib/components/box/BoxForm.svelte';
 	import PreviewPanel from '#lib/components/box/PreviewPanel.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
+	import { DEFAULT_ADVANCED } from '#lib/box/defaults.js';
+	import { writeHash } from '#lib/box/hash.js';
 	import { BoxSchema } from '#lib/box/schema.js';
+	import { decodeBox } from '#lib/box/url.js';
 	import type { Box } from '#lib/box/types.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { GAMES, presetToBox } from '#lib/presets/presets.js';
@@ -35,6 +40,33 @@
 	let lastBox = $state.raw<Box>(defaultBox);
 	$effect(() => {
 		if (box) lastBox = box;
+	});
+
+	// The URL hash is the shared state: read it on load and when it changes, write it back
+	// (debounced, no history entries) once the first read is done.
+	let hashRead = $state(false);
+	const readHash = async () => {
+		if (location.hash.length <= 1) return;
+		const result = await decodeBox(location.hash);
+		if (!result.ok) return void toast(m.link_unreadable());
+		form.set(result.box, { taint: false });
+		const a = result.box.advanced;
+		if (
+			Object.keys(a).some((k) => a[k as keyof typeof a] !== DEFAULT_ADVANCED[k as keyof typeof a])
+		)
+			advancedOpen = true;
+	};
+	onMount(() => {
+		void readHash().finally(() => (hashRead = true));
+		const onHashChange = () => void readHash();
+		window.addEventListener('hashchange', onHashChange);
+		return () => window.removeEventListener('hashchange', onHashChange);
+	});
+	$effect(() => {
+		const b = box;
+		if (!hashRead || !b) return;
+		const t = setTimeout(() => void writeHash(b), 300);
+		return () => clearTimeout(t);
 	});
 
 	let highlight = $state<number | null>(null);

@@ -4,6 +4,7 @@
 	import type { BoxMesh } from '#lib/geometry/box.js';
 	import type { Box } from '#lib/box/types.js';
 	import { m } from '#lib/paraglide/messages.js';
+	import Actions from './Actions.svelte';
 	import Readout from './Readout.svelte';
 
 	let {
@@ -67,4 +68,5 @@
 		{/if}
 	</div>
 	<Readout box={fallback} stale={!box} />
+	<Actions {box} />
 </div>
