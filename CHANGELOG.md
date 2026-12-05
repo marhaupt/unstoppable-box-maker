@@ -4,15 +4,12 @@
 
 ### Functional
 
-- Form to pick a preset, edit slots (add, remove, reorder) and advanced sizes, with the box size shown in mm and inches.
-- Live 3D preview of the box that follows the form, highlights the slot you edit and keeps the last valid box while the input is invalid.
-- The box lives in the page link, so you can bookmark or share it; a Copy link button copies it, and unreadable links fall back to the default box with a notice.
-- Download STL button (disabled while the input is invalid) with a note that the bottom window needs supports.
-- New look: dark stone and amber theme in light and dark, phone layout with a sticky download bar, page title, description and favicon.
-- 3D preview now looks from above at the open slots and cut-out, with crisp edge lines, better lighting, a clearly tinted slot while you edit it, and a reset view button.
-- Desktop layout makes the 3D preview the hero beside a narrower form; new dark stone and amber look with a scanline masthead, scoreboard-style size readout and numbered slot badges; the phone layout keeps the last content and focused fields clear of the download bar.
-
-- Shared links show a preview image and a large card on social networks and chats.
+- Form to pick a preset, edit slots (add, remove, reorder, optional names) and advanced sizes, with the box size shown in mm and inches.
+- Live 3D preview that follows the form, highlights the slot you edit and keeps the last valid box while the input is invalid.
+- The box lives in the page link, so you can bookmark or share it; Copy link copies it, and unreadable links fall back to the default box with a notice.
+- Download STL button with a note that the bottom window needs supports.
+- Dark stone and amber look in light and dark themes, scoreboard-style size readout, phone layout with a sticky download bar.
+- Shared links show a preview image in social networks and chats.
 
 ### Fixed
 
