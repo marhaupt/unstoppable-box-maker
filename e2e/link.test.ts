@@ -68,3 +68,12 @@ test('copy link puts the current URL on the clipboard', async ({ page, context }
 	expect(clip).toBe(page.url());
 	expect(clip).toMatch(/#v1\./);
 });
+
+test('unreadable link stays in the address bar until the user edits', async ({ page }) => {
+	await page.goto('/#v1.%%%$$$notbase64', { waitUntil: 'networkidle' });
+	await page.waitForTimeout(600);
+	expect(await hashOf(page)).toBe('#v1.%%%$$$notbase64');
+	await page.getByRole('button', { name: 'Add slot' }).click();
+	await hashChanged(page, '#v1.%%%$$$notbase64');
+	await expect(page).toHaveURL(/#v1\.[A-Za-z0-9_-]+$/);
+});

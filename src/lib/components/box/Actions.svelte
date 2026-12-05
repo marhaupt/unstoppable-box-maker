@@ -24,8 +24,10 @@
 			const a = document.createElement('a');
 			a.href = URL.createObjectURL(blob);
 			a.download = stlFilename(box);
+			document.body.append(a);
 			a.click();
-			URL.revokeObjectURL(a.href);
+			a.remove();
+			setTimeout(() => URL.revokeObjectURL(a.href), 1000); // some browsers lose the download otherwise
 		} catch {
 			toast.error(m.download_failed());
 		}
@@ -33,7 +35,8 @@
 
 	const copyLink = async () => {
 		try {
-			if (box) await writeHash(box); // the hash write is debounced; make sure the link is current
+			if (!box) return;
+			await writeHash(box); // the hash write is debounced; make sure the link is current
 			await navigator.clipboard.writeText(location.href);
 			toast(m.link_copied());
 		} catch {
@@ -59,8 +62,17 @@
 		</Tooltip.Trigger>
 		<Tooltip.Content>{m.download_invalid()}</Tooltip.Content>
 	</Tooltip.Root>
-	<Button type="button" size="lg" variant="outline" onclick={copyLink}>
-		<LinkIcon />{m.copy_link()}
-	</Button>
+	<Tooltip.Root disabled={!!box}>
+		<Tooltip.Trigger>
+			{#snippet child({ props })}
+				<span {...props} class="inline-flex">
+					<Button type="button" size="lg" variant="outline" disabled={!box} onclick={copyLink}>
+						<LinkIcon />{m.copy_link()}
+					</Button>
+				</span>
+			{/snippet}
+		</Tooltip.Trigger>
+		<Tooltip.Content>{m.download_invalid()}</Tooltip.Content>
+	</Tooltip.Root>
 </div>
 <p class="mt-3 text-sm text-muted-foreground">{m.supports_note()}</p>

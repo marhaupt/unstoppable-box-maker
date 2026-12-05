@@ -47,18 +47,26 @@
 	// (debounced, no history entries) once the first read is done.
 	let hashRead = $state(false);
 	const readHash = async () => {
-		if (location.hash.length <= 1) return;
+		if (location.hash.length <= 1) return true;
 		const result = await decodeBox(location.hash);
-		if (!result.ok) return void toast(m.link_unreadable());
+		if (!result.ok) {
+			toast(m.link_unreadable());
+			return false;
+		}
 		form.set(result.box, { taint: false });
 		const a = result.box.advanced;
 		if (
 			Object.keys(a).some((k) => a[k as keyof typeof a] !== DEFAULT_ADVANCED[k as keyof typeof a])
 		)
 			advancedOpen = true;
+		return true;
 	};
+	// After an unreadable link the first write is skipped, so the bad link stays until the user edits.
+	let keepBadHash = false;
 	onMount(() => {
-		void readHash().finally(() => (hashRead = true));
+		void readHash()
+			.then((ok) => (keepBadHash = !ok))
+			.finally(() => (hashRead = true));
 		const onHashChange = () => void readHash();
 		window.addEventListener('hashchange', onHashChange);
 		return () => window.removeEventListener('hashchange', onHashChange);
@@ -66,6 +74,10 @@
 	$effect(() => {
 		const b = box;
 		if (!hashRead || !b) return;
+		if (keepBadHash) {
+			keepBadHash = false;
+			return;
+		}
 		const t = setTimeout(() => void writeHash(b), 300);
 		return () => clearTimeout(t);
 	});
@@ -82,7 +94,7 @@
 	<meta property="og:type" content="website" />
 </svelte:head>
 
-<div class="flex min-h-svh flex-col">
+<div class="flex min-h-svh flex-col max-lg:pb-24">
 	<header class="masthead border-t-4 border-b border-t-primary border-b-primary/40">
 		<div
 			class="mx-auto flex h-14 w-full max-w-[1600px] items-center justify-between gap-4 px-4 sm:h-16 sm:px-6"
@@ -115,9 +127,7 @@
 		<BoxForm {sf} bind:highlight bind:advancedOpen />
 	</main>
 	<footer class="border-t">
-		<p
-			class="mx-auto w-full max-w-[1600px] px-4 py-4 text-sm text-muted-foreground max-lg:pb-24 sm:px-6"
-		>
+		<p class="mx-auto w-full max-w-[1600px] px-4 py-4 text-sm text-muted-foreground sm:px-6">
 			{m.footer_disclaimer()}
 		</p>
 	</footer>

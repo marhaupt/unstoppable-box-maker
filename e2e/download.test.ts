@@ -29,3 +29,10 @@ test('download is disabled while the form is invalid', async ({ page }) => {
 test('the supports note is shown next to the download', async ({ page }) => {
 	await expect(page.getByText('The bottom window roof needs supports.')).toBeVisible();
 });
+
+test('copy link is disabled while the form is invalid', async ({ page }) => {
+	const button = page.getByRole('button', { name: 'Copy link' });
+	await expect(button).toBeEnabled();
+	await page.getByLabel('Depth of slot 1 in mm').fill('0.1');
+	await expect(button).toBeDisabled();
+});

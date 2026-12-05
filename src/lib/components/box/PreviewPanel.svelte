@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount, type Component } from 'svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
 	import BoxIcon from '@lucide/svelte/icons/box';
 	import type { BoxMesh } from '#lib/geometry/box.js';
 	import type { Box } from '#lib/box/types.js';
@@ -18,15 +19,20 @@
 	let built = $state.raw<{ mesh: BoxMesh; box: Box }>();
 	let error = $state(false);
 
-	onMount(async () => {
-		Scene = (await import('./PreviewScene.svelte')).default;
-	});
+	let sceneFailed = $state(false);
+	const loadScene = () => {
+		sceneFailed = false;
+		import('./PreviewScene.svelte')
+			.then((mod) => (Scene = mod.default))
+			.catch(() => (sceneFailed = true));
+	};
+	onMount(loadScene);
 
-	// Debounced rebuild; an invalid form keeps the last valid mesh (shown dimmed).
+	// Debounced rebuild of the box the readout shows (fallback = last valid box), so the scene
+	// never lags the readout; while the form is invalid it stays on that box, dimmed.
 	let run = 0;
 	$effect(() => {
-		const next = box;
-		if (!next) return;
+		const next = fallback;
 		const id = ++run;
 		const build = async () => {
 			try {
@@ -57,8 +63,13 @@
 			<Scene mesh={built.mesh} box={built.box} stale={!box} {highlight} />
 		{:else}
 			<div class="flex h-full flex-col items-center justify-center gap-3 text-muted-foreground">
-				<BoxIcon class="size-10 motion-safe:animate-pulse" />
-				<p class="font-heading text-lg tracking-widest uppercase">{m.preview_loading()}</p>
+				{#if sceneFailed}
+					<p class="text-sm" role="alert">{m.preview_error()}</p>
+					<Button type="button" variant="outline" onclick={loadScene}>{m.preview_retry()}</Button>
+				{:else}
+					<BoxIcon class="size-10 motion-safe:animate-pulse" />
+					<p class="font-heading text-lg tracking-widest uppercase">{m.preview_loading()}</p>
+				{/if}
 			</div>
 		{/if}
 		{#if error}
