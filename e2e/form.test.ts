@@ -31,7 +31,7 @@ test('add, remove and reorder slots', async ({ page }) => {
 	await expect(depth(page, 2)).toHaveValue('4.2');
 	await page.getByRole('button', { name: 'Move slot 1 down' }).click();
 	await expect(depth(page, 1)).toHaveValue('4.2');
-	await expect(depth(page, 2)).toHaveValue('10');
+	await expect(depth(page, 2)).toHaveValue('10.0');
 
 	await page.getByRole('button', { name: 'Remove slot 3' }).click();
 	await expect(size(page)).toContainText('19.0 ×');
@@ -55,4 +55,17 @@ test('advanced section: cross-field error and reset', async ({ page }) => {
 	await page.getByRole('button', { name: 'Reset to defaults' }).click();
 	await expect(page.getByText(/cut-out is too deep/)).toBeHidden();
 	await expect(page.getByLabel('Window height')).toHaveValue('17.6');
+});
+
+test('mm values show one decimal with a dot and accept a comma', async ({ page }) => {
+	await expect(depth(page, 1)).toHaveValue('10.0');
+	await expect(depth(page, 2)).toHaveValue('4.2');
+	await depth(page, 2).fill('5,5');
+	await expect(size(page)).toContainText('20.3 ×');
+	await depth(page, 2).blur();
+	await expect(depth(page, 2)).toHaveValue('5.5');
+	await depth(page, 1).fill('abc');
+	await expect(page.getByText('Enter a valid value.')).toBeVisible();
+	await page.getByRole('button', { name: 'Advanced' }).click();
+	await expect(page.getByLabel('Wall', { exact: true })).toHaveValue('1.6');
 });

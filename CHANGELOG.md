@@ -12,6 +12,7 @@
 
 ### Fixed
 
+- Millimetre fields always show a dot and one decimal (10.0, 4.2) whatever the browser language, and accept a comma when typing.
 - Boxes without a finger cut-out or bottom window, and windows as tall as the box, now build or are rejected consistently.
 
 ### Internal

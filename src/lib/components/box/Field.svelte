@@ -12,7 +12,7 @@
 		label: string;
 		hideLabel?: boolean;
 		number?: boolean;
-		/** Decimals shown after leaving a number field. */
+		/** Decimals shown in a number field. */
 		decimals?: number;
 		unit?: boolean;
 		placeholder?: string;
@@ -26,7 +26,7 @@
 		label,
 		hideLabel = false,
 		number = false,
-		decimals,
+		decimals = 1,
 		unit = false,
 		placeholder,
 		class: className,
@@ -37,10 +37,20 @@
 	// svelte-ignore state_referenced_locally
 	const { value } = formFieldProxy(form, name);
 
-	const pad = (e: FocusEvent & { currentTarget: HTMLInputElement }) => {
-		const el = e.currentTarget;
-		if (decimals !== undefined && el.value !== '' && Number.isFinite(Number(el.value)))
-			el.value = Number(el.value).toFixed(decimals);
+	// mm fields are text inputs so the locale never changes the separator: typing accepts "," or
+	// ".", the shown value is always a dot with `decimals` places (a trailing zero of the second
+	// place is dropped, so 17.60 shows as 17.6).
+	let typing = $state<string | null>(null);
+	const show = (n: unknown) => {
+		if (typeof n !== 'number' || !Number.isFinite(n)) return '';
+		const s = n.toFixed(decimals);
+		return decimals > 1 && s.endsWith('0') ? s.slice(0, -1) : s;
+	};
+	const type = (e: Event & { currentTarget: HTMLInputElement }) => {
+		typing = e.currentTarget.value;
+		const t = typing.trim().replace(',', '.');
+		// Anything that is not a plain number is left invalid (null) for the schema to report.
+		$value = (/^\d*\.?\d*$/.test(t) && t !== '' && t !== '.' ? Number(t) : null) as never;
 	};
 </script>
 
@@ -56,11 +66,12 @@
 						<Input
 							{...props}
 							{...inputAttrs}
-							bind:value={$value as number}
-							type="number"
-							step="0.1"
+							value={typing ?? show($value)}
+							type="text"
 							inputmode="decimal"
-							onblur={pad}
+							autocomplete="off"
+							oninput={type}
+							onblur={() => (typing = null)}
 							class={unit ? 'pr-10 font-heading text-lg tabular-nums' : ''}
 						/>
 					{:else}

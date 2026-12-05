@@ -32,7 +32,7 @@ test('non-default advanced values open the Advanced section', async ({ page }) =
 	await hashChanged(page, before);
 	await page.waitForTimeout(400);
 	await page.reload({ waitUntil: 'networkidle' });
-	await expect(page.getByLabel('Wall', { exact: true })).toHaveValue('2');
+	await expect(page.getByLabel('Wall', { exact: true })).toHaveValue('2.0');
 });
 
 test('unreadable link falls back to the default box with a notice', async ({ page }) => {
