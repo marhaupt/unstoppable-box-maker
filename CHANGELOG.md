@@ -9,6 +9,7 @@
 - The box lives in the page link, so you can bookmark or share it; a Copy link button copies it, and unreadable links fall back to the default box with a notice.
 - Download STL button (disabled while the input is invalid) with a note that the bottom window needs supports.
 - New look: dark stone and amber theme in light and dark, phone layout with a sticky download bar, page title, description and favicon.
+- 3D preview now looks from above at the open slots and cut-out, with crisp edge lines, better lighting, a clearly tinted slot while you edit it, and a reset view button.
 
 ### Fixed
 

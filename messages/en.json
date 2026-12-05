@@ -59,5 +59,6 @@
 	"link_unreadable": "This link could not be read. Showing the default box.",
 	"preview_loading": "Loading 3D preview…",
 	"preview_label": "3D preview of the box. Drag to rotate, scroll to zoom.",
+	"preview_reset": "Reset view",
 	"preview_error": "The preview could not be built."
 }
