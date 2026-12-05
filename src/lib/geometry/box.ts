@@ -1,0 +1,86 @@
+import type { Box } from '#lib/box/types.js';
+import { boxWidth } from '#lib/box/defaults.js';
+import { getManifold } from './manifold';
+
+export interface BoxMesh {
+	positions: Float32Array;
+	indices: Uint32Array;
+	volume: number;
+}
+
+const E = 1; // overshoot so cuts pass cleanly through faces
+
+/** Box with slots, finger cut-out and bottom window. Axes: X width, Y length, Z height (floor at 0). */
+export async function buildBoxMesh(box: Box): Promise<BoxMesh> {
+	const { Manifold, CrossSection } = await getManifold();
+	const a = box.advanced;
+	const W = boxWidth(box);
+	const { length: L, height: H, wall, floor: fl } = a;
+
+	const cutTop = H - a.cutoutDepth;
+	const lo = (L - a.cutoutWidth) / 2;
+	const hi = (L + a.cutoutWidth) / 2;
+	const wlo = (L - a.windowWidth) / 2;
+	const whi = (L + a.windowWidth) / 2;
+	if (box.slots.length === 0) throw new Error('Box needs at least one slot');
+	if (a.cutoutWidth >= L - 2 * wall || a.windowWidth >= L - 2 * wall)
+		throw new Error('Cut-out or window is wider than the slot length');
+	if (a.cutoutChamfer * 2 > a.cutoutWidth || a.windowChamfer * 2 > a.windowWidth)
+		throw new Error('Chamfer is larger than half of the cut-out or window width');
+	if (a.windowHeight >= cutTop) throw new Error('Window reaches the finger cut-out');
+	if (cutTop <= 0 || a.topChamfer > a.cutoutDepth || a.windowHeight - a.windowChamfer < 0)
+		throw new Error('Cut-out or window does not fit into the box height');
+
+	const trash: { delete(): void }[] = [];
+	const keep = <T extends { delete(): void }>(m: T) => (trash.push(m), m);
+	try {
+		// Extrude a (y, z) polygon along X over the full width, with margin on both sides.
+		const prism = (pts: [number, number][]) =>
+			keep(
+				keep(keep(new CrossSection([pts])).extrude(W + 2 * E))
+					.rotate([90, 0, 90])
+					.translate([-E, 0, 0])
+			);
+		const k = a.cutoutChamfer;
+		const t = a.topChamfer;
+		const cutout = prism([
+			[lo - t - E, H + E],
+			[lo, H - t],
+			[lo, cutTop + k],
+			[lo + k, cutTop],
+			[hi - k, cutTop],
+			[hi, cutTop + k],
+			[hi, H - t],
+			[hi + t + E, H + E]
+		]);
+		const wk = a.windowChamfer;
+		const wh = a.windowHeight;
+		// counter-clockwise, or the cross-section comes out empty
+		const window = prism([
+			[whi, -E],
+			[whi, wh - wk],
+			[whi - wk, wh],
+			[wlo + wk, wh],
+			[wlo, wh - wk],
+			[wlo, -E]
+		]);
+
+		let x = wall;
+		const pockets = box.slots.map((s) => {
+			const p = keep(Manifold.cube([s.depth, L - 2 * wall, H], false)).translate([x, wall, fl]);
+			x += s.depth + wall;
+			return keep(p);
+		});
+		const result = keep(
+			Manifold.difference([keep(Manifold.cube([W, L, H], false)), ...pockets, cutout, window])
+		);
+		const mesh = result.getMesh();
+		const n = mesh.numProp;
+		const positions = new Float32Array((mesh.vertProperties.length / n) * 3);
+		for (let i = 0; i < positions.length / 3; i++)
+			for (let c = 0; c < 3; c++) positions[i * 3 + c] = mesh.vertProperties[i * n + c];
+		return { positions, indices: Uint32Array.from(mesh.triVerts), volume: result.volume() };
+	} finally {
+		trash.forEach((m) => m.delete());
+	}
+}
