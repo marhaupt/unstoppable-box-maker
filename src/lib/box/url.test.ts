@@ -2,9 +2,15 @@ import * as v from 'valibot';
 import { describe, expect, it } from 'vitest';
 import { GAMES, presetToBox } from '../presets/presets';
 import { DEFAULT_ADVANCED } from './defaults';
-import { BoxSchema } from './schema';
+import { BoxSchema, MAX_SLOTS } from './schema';
 import type { Box } from './types';
-import { decodeBox, encodeBox } from './url';
+import {
+	decodeBox,
+	encodeBox,
+	type DecodeResult,
+	MAX_HASH_LENGTH,
+	MAX_INFLATED_BYTES
+} from './url';
 
 const inflate = async (hash: string): Promise<unknown> => {
 	const b = Uint8Array.from(
@@ -55,6 +61,25 @@ describe('round trip', () => {
 	});
 });
 
+describe('worst case', () => {
+	// Distinct 3-byte (CJK) chars defeat deflate; 40 UTF-16 units each is the longest valid name.
+	const name = (i: number) =>
+		Array.from({ length: 40 }, (_, j) =>
+			String.fromCharCode(0x4e00 + (((i * 40 + j) * 37) % 20000))
+		).join('');
+	it('a schema-max box fits the hash limit and round-trips', async () => {
+		const box: Box = {
+			name: name(99).slice(0, 60),
+			slots: Array.from({ length: MAX_SLOTS }, (_, i) => ({ name: name(i), depth: 99.9 })),
+			advanced: { ...DEFAULT_ADVANCED, wall: 1.1, floor: 1.1 }
+		};
+		const hash = await encodeBox(box);
+		expect(hash.length).toBeLessThanOrEqual(MAX_HASH_LENGTH);
+		expect(JSON.stringify(await inflate(hash)).length).toBeLessThan(MAX_INFLATED_BYTES);
+		expect(await decodeBox(hash)).toEqual({ ok: true, box });
+	});
+});
+
 describe('compact format', () => {
 	it('omits defaults', async () => {
 		const j = await inflate(
@@ -82,9 +107,21 @@ describe('names', () => {
 		expect(r.ok && r.box.name).toBe('<script>alert(1)</script> 🎲');
 	});
 	it('strips RTL overrides and control chars', async () => {
-		const r = await roundTrip('‮ab\u0000c​ ');
+		const r = await roundTrip('‮ab\u0000c ');
 		expect(r.ok && r.box.name).toBe('abc');
 		expect(r.ok && r.box.slots[0].name).toBe('abc');
+	});
+	it('keeps joined emoji and ZWNJ words', async () => {
+		for (const name of ['👨‍👩‍👧', 'می‌خواهم']) {
+			const r = await roundTrip(name);
+			expect(r.ok && r.box.name).toBe(name);
+		}
+	});
+	it('strips all bidi controls and BOM', async () => {
+		const r = await roundTrip(
+			'a\u200E\u200F\u202A\u202B\u202C\u202D\u202E\u2066\u2067\u2068\u2069\uFEFFb'
+		);
+		expect(r.ok && r.box.name).toBe('ab');
 	});
 	it('rejects 10k char names', async () => {
 		expect((await roundTrip('x'.repeat(10_000))).ok).toBe(false);
@@ -136,40 +173,51 @@ describe('hostile hashes', () => {
 		expect(r).toEqual({ ok: false, reason: 'too-big' });
 	});
 	it('rejects long hash, unknown version, bad base64', async () => {
-		expect(await decodeBox('v1.' + 'A'.repeat(5000))).toEqual({ ok: false, reason: 'too-long' });
+		expect(await decodeBox('v1.' + 'A'.repeat(MAX_HASH_LENGTH))).toEqual({
+			ok: false,
+			reason: 'too-long'
+		});
 		expect(await decodeBox('v2.abcd')).toEqual({ ok: false, reason: 'version' });
 		expect(await decodeBox('')).toEqual({ ok: false, reason: 'version' });
 		expect(await decodeBox('v1.a$b')).toEqual({ ok: false, reason: 'base64' });
 		expect(await decodeBox('v1.abcde')).toEqual({ ok: false, reason: 'base64' });
 	});
-	it('fuzz: garbage never throws', async () => {
+	// Deterministic PRNG so a failure is reproducible.
+	const rng = (seed: number) => () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32;
+	const shape = (r: unknown) => {
+		expect(r).toSatisfy((x: DecodeResult) =>
+			x.ok
+				? v.safeParse(BoxSchema, x.box).success
+				: typeof x.reason === 'string' && x.reason.length > 0
+		);
+	};
+	it('fuzz: garbage never throws and always has a valid shape', async () => {
+		const rand = rng(7);
 		const alphabet =
 			'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_=+/#.{}[]"\u0000é🎲';
 		const rnd = (n: number) =>
-			Array.from({ length: n }, () => alphabet[Math.floor(Math.random() * alphabet.length)]).join(
-				''
-			);
+			Array.from({ length: n }, () => alphabet[Math.floor(rand() * alphabet.length)]).join('');
 		const valid = await encodeBox(base);
 		for (let i = 0; i < 300; i++) {
 			const mutated = valid.slice(0, 3 + (i % 10)) + rnd(1 + (i % 40));
-			for (const h of [rnd(i % 60), 'v1.' + rnd(i % 80), mutated]) {
-				const r = await decodeBox(h);
-				if (r.ok) expect(v.safeParse(BoxSchema, r.box).success).toBe(true);
-			}
+			for (const h of [rnd(i % 60), 'v1.' + rnd(i % 80), mutated]) shape(await decodeBox(h));
 		}
 		for (const h of [undefined, null, 5, {}] as unknown as string[])
 			expect((await decodeBox(h)).ok).toBe(false);
 	});
 	it('fuzz: random garbage after v1. is rejected', async () => {
+		const rand = rng(11);
 		for (let i = 0; i < 200; i++) {
-			const bytes = crypto.getRandomValues(new Uint8Array(1 + (i % 60)));
+			const bytes = Uint8Array.from({ length: 1 + (i % 60) }, () => Math.floor(rand() * 256));
 			const h =
 				'v1.' +
 				btoa(String.fromCharCode(...bytes))
 					.replaceAll('+', '-')
 					.replaceAll('/', '_')
 					.replace(/=+$/, '');
-			expect((await decodeBox(h)).ok).toBe(false);
+			const r = await decodeBox(h);
+			shape(r);
+			expect(r.ok).toBe(false);
 		}
 	});
 });

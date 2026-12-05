@@ -27,8 +27,11 @@ export const ADVANCED_LIMITS: Record<keyof Advanced, readonly [number, number]> 
 	windowChamfer: [0, 100]
 };
 
-// Control (Cc), format incl. bidi overrides (Cf), line/paragraph separators.
-const UNSAFE_CHARS = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu;
+/** Integer hundredths: all advanced values have at most 2 decimals, so cross-field checks compare exactly. */
+export const hundredths = (x: number) => Math.round(x * 100);
+
+// Control, line/paragraph separators, bidi controls and BOM. ZWJ/ZWNJ stay: emoji and Persian/Indic text need them.
+const UNSAFE_CHARS = /[\p{Cc}\p{Zl}\p{Zp}\u200E\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/gu;
 
 const text = (max: number) =>
 	v.pipe(
@@ -55,6 +58,8 @@ export const SlotSchema = v.object({
 	depth: num(...SLOT_DEPTH_RANGE, 1)
 });
 
+const h = hundredths;
+const BRIDGE = h(MIN_BRIDGE_MM);
 const hasCutout = (a: { cutoutDepth: number; cutoutWidth: number }) =>
 	a.cutoutDepth > 0 && a.cutoutWidth > 0;
 const hasWindow = (a: { windowHeight: number; windowWidth: number }) =>
@@ -80,8 +85,8 @@ export const AdvancedSchema = v.pipe(
 			[['height'], ['floor'], ['cutoutDepth'], ['cutoutWidth'], ['windowHeight'], ['windowWidth']],
 			(a) =>
 				!hasCutout(a) ||
-				a.height - a.cutoutDepth >=
-					Math.max(a.floor, hasWindow(a) ? a.windowHeight : 0) + MIN_BRIDGE_MM,
+				h(a.height) - h(a.cutoutDepth) >=
+					Math.max(h(a.floor), hasWindow(a) ? h(a.windowHeight) : 0) + BRIDGE,
 			'err_cutout_vs_window'
 		),
 		['cutoutDepth']
@@ -90,7 +95,7 @@ export const AdvancedSchema = v.pipe(
 	v.forward(
 		v.partialCheck(
 			[['height'], ['windowHeight'], ['windowWidth']],
-			(a) => !hasWindow(a) || a.windowHeight + MIN_BRIDGE_MM <= a.height,
+			(a) => !hasWindow(a) || h(a.windowHeight) + BRIDGE <= h(a.height),
 			'err_window_too_tall'
 		),
 		['windowHeight']
@@ -99,7 +104,7 @@ export const AdvancedSchema = v.pipe(
 	v.forward(
 		v.partialCheck(
 			[['length'], ['wall'], ['cutoutDepth'], ['cutoutWidth'], ['topChamfer']],
-			(a) => !hasCutout(a) || a.cutoutWidth + 2 * a.topChamfer <= a.length - 2 * a.wall,
+			(a) => !hasCutout(a) || h(a.cutoutWidth) + 2 * h(a.topChamfer) <= h(a.length) - 2 * h(a.wall),
 			'err_opening_too_wide'
 		),
 		['cutoutWidth']
@@ -107,7 +112,7 @@ export const AdvancedSchema = v.pipe(
 	v.forward(
 		v.partialCheck(
 			[['length'], ['wall'], ['windowHeight'], ['windowWidth']],
-			(a) => !hasWindow(a) || a.windowWidth <= a.length - 2 * a.wall,
+			(a) => !hasWindow(a) || h(a.windowWidth) <= h(a.length) - 2 * h(a.wall),
 			'err_opening_too_wide'
 		),
 		['windowWidth']
@@ -118,7 +123,8 @@ export const AdvancedSchema = v.pipe(
 			[['cutoutDepth'], ['cutoutWidth'], ['cutoutChamfer'], ['topChamfer']],
 			(a) =>
 				!hasCutout(a) ||
-				(2 * a.cutoutChamfer <= a.cutoutWidth && a.cutoutChamfer + a.topChamfer <= a.cutoutDepth),
+				(2 * h(a.cutoutChamfer) <= h(a.cutoutWidth) &&
+					h(a.cutoutChamfer) + h(a.topChamfer) <= h(a.cutoutDepth)),
 			'err_chamfer_too_big'
 		),
 		['cutoutChamfer']
@@ -128,7 +134,7 @@ export const AdvancedSchema = v.pipe(
 			[['windowHeight'], ['windowWidth'], ['windowChamfer']],
 			(a) =>
 				!hasWindow(a) ||
-				(2 * a.windowChamfer <= a.windowWidth && a.windowChamfer <= a.windowHeight),
+				(2 * h(a.windowChamfer) <= h(a.windowWidth) && h(a.windowChamfer) <= h(a.windowHeight)),
 			'err_chamfer_too_big'
 		),
 		['windowChamfer']

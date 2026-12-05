@@ -5,7 +5,7 @@ import type { Advanced, Box } from './types';
 
 // Format v1: see docs/SPEC.md ("State in URL").
 const PREFIX = 'v1.';
-export const MAX_HASH_LENGTH = 4096;
+export const MAX_HASH_LENGTH = 8192;
 export const MAX_INFLATED_BYTES = 16 * 1024;
 
 export type DecodeResult = { ok: true; box: Box } | { ok: false; reason: string };

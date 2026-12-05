@@ -1,5 +1,6 @@
 import type { Box } from '#lib/box/types.js';
 import { boxWidth } from '#lib/box/defaults.js';
+import { hundredths as h } from '#lib/box/schema.js';
 import { getManifold } from './manifold';
 
 export interface BoxMesh {
@@ -26,21 +27,22 @@ export async function buildBoxMesh(box: Box): Promise<BoxMesh> {
 	// No cut-out / window when depth or width is 0 (see the schema).
 	const hasCutout = a.cutoutDepth > 0 && a.cutoutWidth > 0;
 	const hasWindow = a.windowHeight > 0 && a.windowWidth > 0;
+	// Same tolerance as the schema (integer hundredths), so every schema-valid box builds.
 	if (
-		(hasCutout && a.cutoutWidth + 2 * a.topChamfer > L - 2 * wall) ||
-		(hasWindow && a.windowWidth > L - 2 * wall)
+		(hasCutout && h(a.cutoutWidth) + 2 * h(a.topChamfer) > h(L) - 2 * h(wall)) ||
+		(hasWindow && h(a.windowWidth) > h(L) - 2 * h(wall))
 	)
 		throw new Error('Cut-out or window is wider than the slot length');
 	if (
-		(hasCutout && a.cutoutChamfer * 2 > a.cutoutWidth) ||
-		(hasWindow && a.windowChamfer * 2 > a.windowWidth)
+		(hasCutout && h(a.cutoutChamfer) * 2 > h(a.cutoutWidth)) ||
+		(hasWindow && h(a.windowChamfer) * 2 > h(a.windowWidth))
 	)
 		throw new Error('Chamfer is larger than half of the cut-out or window width');
-	if (hasCutout && hasWindow && a.windowHeight >= cutTop)
+	if (hasCutout && hasWindow && h(a.windowHeight) >= h(H) - h(a.cutoutDepth))
 		throw new Error('Window reaches the finger cut-out');
 	if (
-		(hasCutout && (cutTop <= 0 || a.topChamfer > a.cutoutDepth)) ||
-		(hasWindow && (a.windowHeight >= H || a.windowHeight - a.windowChamfer < 0))
+		(hasCutout && (h(H) - h(a.cutoutDepth) <= 0 || h(a.topChamfer) > h(a.cutoutDepth))) ||
+		(hasWindow && (h(a.windowHeight) >= h(H) || h(a.windowChamfer) > h(a.windowHeight)))
 	)
 		throw new Error('Cut-out or window does not fit into the box height');
 
@@ -50,9 +52,11 @@ export async function buildBoxMesh(box: Box): Promise<BoxMesh> {
 		// Extrude a (y, z) polygon along X over the full width, with margin on both sides.
 		const prism = (pts: [number, number][]) =>
 			keep(
-				keep(keep(new CrossSection([pts])).extrude(W + 2 * E))
-					.rotate([90, 0, 90])
-					.translate([-E, 0, 0])
+				keep(keep(keep(new CrossSection([pts])).extrude(W + 2 * E)).rotate([90, 0, 90])).translate([
+					-E,
+					0,
+					0
+				])
 			);
 		const k = a.cutoutChamfer;
 		const t = a.topChamfer;

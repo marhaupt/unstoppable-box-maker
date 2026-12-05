@@ -43,7 +43,8 @@ pnpm test         # both
 
 - Svelte 5 runes only.
 - shadcn-svelte components first; add new ones with `npx shadcn-svelte@latest add <name>`.
-- Every UI string lives in `messages/en.json` and is used via `m.<key>()`.
+- Every UI string lives in `messages/en.json` and is used via `m.<key>()`. Preset data (game, preset and slot
+  names in `src/lib/presets/presets.ts`) is content, not UI copy, and is exempt.
 - Never use `{@html}` with user data; names are rendered as text only.
 - Geometry is pure (no DOM, no Svelte) and unit-tested. The URL hash is untrusted: validate it with the
   same valibot schema as the form (see SPEC, "Security").

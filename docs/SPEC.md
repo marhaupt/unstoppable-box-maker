@@ -115,7 +115,7 @@ only for checking the fit in a game box.
 - `n` box name, omitted when empty.
 - `s` slots in order: a bare number is the depth in mm (unnamed slot), `[depth, name]` a named one.
 - `a` only the advanced fields that differ from the defaults, by their field names; omitted when none.
-- Decoder limits: hash ≤ 4096 chars, inflated JSON ≤ 16 KiB; then the shared valibot schema validates
+- Decoder limits: hash ≤ 8192 chars, inflated JSON ≤ 16 KiB; then the shared valibot schema validates
   everything. Only known fields are read, so unknown or `__proto__` keys never reach the box.
 
 ## Security
