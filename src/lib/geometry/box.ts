@@ -23,12 +23,25 @@ export async function buildBoxMesh(box: Box): Promise<BoxMesh> {
 	const wlo = (L - a.windowWidth) / 2;
 	const whi = (L + a.windowWidth) / 2;
 	if (box.slots.length === 0) throw new Error('Box needs at least one slot');
-	if (a.cutoutWidth >= L - 2 * wall || a.windowWidth >= L - 2 * wall)
+	// No cut-out / window when depth or width is 0 (see the schema).
+	const hasCutout = a.cutoutDepth > 0 && a.cutoutWidth > 0;
+	const hasWindow = a.windowHeight > 0 && a.windowWidth > 0;
+	if (
+		(hasCutout && a.cutoutWidth + 2 * a.topChamfer > L - 2 * wall) ||
+		(hasWindow && a.windowWidth > L - 2 * wall)
+	)
 		throw new Error('Cut-out or window is wider than the slot length');
-	if (a.cutoutChamfer * 2 > a.cutoutWidth || a.windowChamfer * 2 > a.windowWidth)
+	if (
+		(hasCutout && a.cutoutChamfer * 2 > a.cutoutWidth) ||
+		(hasWindow && a.windowChamfer * 2 > a.windowWidth)
+	)
 		throw new Error('Chamfer is larger than half of the cut-out or window width');
-	if (a.windowHeight >= cutTop) throw new Error('Window reaches the finger cut-out');
-	if (cutTop <= 0 || a.topChamfer > a.cutoutDepth || a.windowHeight - a.windowChamfer < 0)
+	if (hasCutout && hasWindow && a.windowHeight >= cutTop)
+		throw new Error('Window reaches the finger cut-out');
+	if (
+		(hasCutout && (cutTop <= 0 || a.topChamfer > a.cutoutDepth)) ||
+		(hasWindow && (a.windowHeight >= H || a.windowHeight - a.windowChamfer < 0))
+	)
 		throw new Error('Cut-out or window does not fit into the box height');
 
 	const trash: { delete(): void }[] = [];
@@ -43,27 +56,34 @@ export async function buildBoxMesh(box: Box): Promise<BoxMesh> {
 			);
 		const k = a.cutoutChamfer;
 		const t = a.topChamfer;
-		const cutout = prism([
-			[lo - t - E, H + E],
-			[lo, H - t],
-			[lo, cutTop + k],
-			[lo + k, cutTop],
-			[hi - k, cutTop],
-			[hi, cutTop + k],
-			[hi, H - t],
-			[hi + t + E, H + E]
-		]);
+		const cutters = [];
+		if (hasCutout)
+			cutters.push(
+				prism([
+					[lo - t - E, H + E],
+					[lo, H - t],
+					[lo, cutTop + k],
+					[lo + k, cutTop],
+					[hi - k, cutTop],
+					[hi, cutTop + k],
+					[hi, H - t],
+					[hi + t + E, H + E]
+				])
+			);
 		const wk = a.windowChamfer;
 		const wh = a.windowHeight;
 		// counter-clockwise, or the cross-section comes out empty
-		const window = prism([
-			[whi, -E],
-			[whi, wh - wk],
-			[whi - wk, wh],
-			[wlo + wk, wh],
-			[wlo, wh - wk],
-			[wlo, -E]
-		]);
+		if (hasWindow)
+			cutters.push(
+				prism([
+					[whi, -E],
+					[whi, wh - wk],
+					[whi - wk, wh],
+					[wlo + wk, wh],
+					[wlo, wh - wk],
+					[wlo, -E]
+				])
+			);
 
 		let x = wall;
 		const pockets = box.slots.map((s) => {
@@ -72,7 +92,7 @@ export async function buildBoxMesh(box: Box): Promise<BoxMesh> {
 			return keep(p);
 		});
 		const result = keep(
-			Manifold.difference([keep(Manifold.cube([W, L, H], false)), ...pockets, cutout, window])
+			Manifold.difference([keep(Manifold.cube([W, L, H], false)), ...pockets, ...cutters])
 		);
 		const mesh = result.getMesh();
 		const n = mesh.numProp;

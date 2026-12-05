@@ -6,6 +6,8 @@
 
 ### Fixed
 
+- Boxes without a finger cut-out or bottom window, and windows as tall as the box, now build or are rejected consistently.
+
 ### Internal
 
 - Box geometry and STL export, checked against the Fusion reference models.

@@ -86,6 +86,15 @@ export const AdvancedSchema = v.pipe(
 		),
 		['cutoutDepth']
 	),
+	// The window stays below the top edge, also when there is no cut-out.
+	v.forward(
+		v.partialCheck(
+			[['height'], ['windowHeight'], ['windowWidth']],
+			(a) => !hasWindow(a) || a.windowHeight + MIN_BRIDGE_MM <= a.height,
+			'err_window_too_tall'
+		),
+		['windowHeight']
+	),
 	// Openings fit between the end walls (the top chamfer widens the cut-out opening).
 	v.forward(
 		v.partialCheck(

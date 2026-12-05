@@ -8,6 +8,7 @@
 	"err_name_too_long": "Name is too long.",
 	"err_slots_count": "A box needs 1 to 30 slots.",
 	"err_cutout_vs_window": "The cut-out is too deep: it must stay above the window and the floor.",
+	"err_window_too_tall": "The window must stay below the top edge of the box.",
 	"err_opening_too_wide": "The opening does not fit between the end walls.",
 	"err_chamfer_too_big": "The chamfer does not fit its opening."
 }
