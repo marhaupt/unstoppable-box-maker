@@ -94,6 +94,20 @@ the full box width. The window also cuts through the floor.
 - A link fully defines the box and can be shared.
 - Invalid hash → fall back to the default box with a non-blocking notice.
 
+### Format v1
+
+`#v1.<payload>`, payload = base64url (no padding) of deflate-raw of compact JSON:
+
+```json
+{ "n": "Box name", "s": [8.5, [5.5, "Slot name"]], "a": { "wall": 2 } }
+```
+
+- `n` box name, omitted when empty.
+- `s` slots in order: a bare number is the depth in mm (unnamed slot), `[depth, name]` a named one.
+- `a` only the advanced fields that differ from the defaults, by their field names; omitted when none.
+- Decoder limits: hash ≤ 4096 chars, inflated JSON ≤ 16 KiB; then the shared valibot schema validates
+  everything. Only known fields are read, so unknown or `__proto__` keys never reach the box.
+
 ## Security
 
 The decoded hash is untrusted input.

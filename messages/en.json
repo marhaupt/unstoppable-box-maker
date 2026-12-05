@@ -2,5 +2,12 @@
 	"$schema": "https://inlang.com/schema/inlang-message-format",
 	"app_title": "Unstoppable Inserts",
 	"theme_toggle": "Toggle theme",
-	"footer_disclaimer": "Unofficial fan tool. Not affiliated with the publishers of Unstoppable or Dungeon Crawler Carl."
+	"footer_disclaimer": "Unofficial fan tool. Not affiliated with the publishers of Unstoppable or Dungeon Crawler Carl.",
+	"err_invalid": "Enter a valid value.",
+	"err_out_of_range": "Value is out of the allowed range.",
+	"err_name_too_long": "Name is too long.",
+	"err_slots_count": "A box needs 1 to 30 slots.",
+	"err_cutout_vs_window": "The cut-out is too deep: it must stay above the window and the floor.",
+	"err_opening_too_wide": "The opening does not fit between the end walls.",
+	"err_chamfer_too_big": "The chamfer does not fit its opening."
 }
