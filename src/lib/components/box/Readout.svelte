@@ -9,7 +9,7 @@
 	const size = $derived(boxSize(box));
 </script>
 
-<div class={stale ? 'opacity-50' : ''}>
+<div class="border-l-4 border-primary pl-4 {stale ? 'opacity-50' : ''}">
 	<p class="text-xs font-semibold tracking-widest text-muted-foreground uppercase">
 		{m.size_label()}
 	</p>

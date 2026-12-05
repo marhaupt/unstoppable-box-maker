@@ -8,6 +8,7 @@
 - Live 3D preview of the box that follows the form, highlights the slot you edit and keeps the last valid box while the input is invalid.
 - The box lives in the page link, so you can bookmark or share it; a Copy link button copies it, and unreadable links fall back to the default box with a notice.
 - Download STL button (disabled while the input is invalid) with a note that the bottom window needs supports.
+- New look: dark stone and amber theme in light and dark, phone layout with a sticky download bar, page title, description and favicon.
 
 ### Fixed
 

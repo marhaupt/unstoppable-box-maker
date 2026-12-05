@@ -42,13 +42,16 @@
 	};
 </script>
 
-<div class="flex flex-wrap gap-2">
+<!-- Phone: a sticky bar at the bottom of the screen; desktop: inline under the readout. -->
+<div
+	class="flex gap-2 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-20 max-lg:border-t max-lg:bg-card max-lg:p-3 max-lg:pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+>
 	<Tooltip.Root disabled={!!box}>
 		<Tooltip.Trigger>
 			{#snippet child({ props })}
 				<!-- A disabled button gets no hover events, so the tooltip hangs on a wrapper. -->
-				<span {...props} class="inline-flex">
-					<Button type="button" disabled={!box} onclick={download}>
+				<span {...props} class="inline-flex max-lg:flex-1">
+					<Button type="button" size="lg" class="max-lg:w-full" disabled={!box} onclick={download}>
 						<DownloadIcon />{m.download()}
 					</Button>
 				</span>
@@ -56,7 +59,7 @@
 		</Tooltip.Trigger>
 		<Tooltip.Content>{m.download_invalid()}</Tooltip.Content>
 	</Tooltip.Root>
-	<Button type="button" variant="outline" onclick={copyLink}>
+	<Button type="button" size="lg" variant="outline" onclick={copyLink}>
 		<LinkIcon />{m.copy_link()}
 	</Button>
 </div>

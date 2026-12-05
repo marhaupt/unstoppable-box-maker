@@ -87,6 +87,16 @@ the full box width. The window also cuts through the floor.
 - Validation: positive depths, sane min/max (0.5–100 mm), max 30 slots, names ≤ 40 chars; warn (don't
   block) when W > 256 mm (common bed size).
 
+## Units
+
+Decision (from research): inputs stay in mm, inches are shown read-only (2 decimals) next to the size
+only for checking the fit in a game box.
+
+- Slicers and printers work in mm, and a 0.1 mm step would need 4 decimals in inches.
+- Sources: https://www.fabbaloo.com/news/is-the-3d-printing-industry-metric-or-imperial ,
+  https://forum.prusa3d.com/forum/prusaslicer/slicer-in-inches-instead-of-mm ,
+  https://gridfinitygenerator.com/docs
+
 ## State in URL
 
 - The whole box state (name, slots with names and depths, non-default advanced params) lives in the URL

@@ -4,6 +4,7 @@
 	import { toast } from 'svelte-sonner';
 	import * as v from 'valibot';
 	import MoonIcon from '@lucide/svelte/icons/moon';
+	import PackageIcon from '@lucide/svelte/icons/package-open';
 	import SunIcon from '@lucide/svelte/icons/sun';
 	import { superForm } from 'sveltekit-superforms';
 	import { valibotClient } from 'sveltekit-superforms/adapters';
@@ -75,23 +76,39 @@
 
 <svelte:head>
 	<title>{m.app_title()}</title>
+	<meta name="description" content={m.app_description()} />
+	<meta property="og:title" content={m.app_title()} />
+	<meta property="og:description" content={m.app_description()} />
+	<meta property="og:type" content="website" />
 </svelte:head>
 
 <div class="flex min-h-screen flex-col">
-	<header class="flex items-center justify-between border-b px-6 py-3">
-		<h1 class="text-3xl">{m.app_title()}</h1>
-		<Button onclick={toggleMode} variant="outline" size="icon" aria-label={m.theme_toggle()}>
-			<SunIcon class="dark:hidden" />
-			<MoonIcon class="hidden dark:block" />
-		</Button>
+	<header class="border-t-4 border-b border-primary bg-card">
+		<div class="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+			<h1 class="flex items-center gap-2.5 text-2xl font-bold tracking-wider sm:text-4xl">
+				<PackageIcon
+					class="size-8 bg-primary p-1 text-primary-foreground sm:size-9"
+					aria-hidden="true"
+				/>
+				{m.app_title()}
+			</h1>
+			<Button onclick={toggleMode} variant="outline" size="icon" aria-label={m.theme_toggle()}>
+				<SunIcon class="dark:hidden" />
+				<MoonIcon class="hidden dark:block" />
+			</Button>
+		</div>
 	</header>
 	<main
-		class="mx-auto grid w-full max-w-6xl flex-1 gap-8 px-6 py-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]"
+		class="mx-auto grid w-full max-w-6xl flex-1 gap-6 px-4 pt-4 pb-28 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] lg:gap-12 lg:pt-8 lg:pb-8"
 	>
-		<BoxForm {sf} bind:highlight bind:advancedOpen />
-		<aside class="lg:sticky lg:top-6 lg:self-start">
+		<aside class="lg:sticky lg:top-6 lg:order-last lg:self-start">
 			<PreviewPanel {box} fallback={lastBox} {highlight} />
 		</aside>
+		<BoxForm {sf} bind:highlight bind:advancedOpen />
 	</main>
-	<footer class="border-t px-6 py-3 text-sm text-muted-foreground">{m.footer_disclaimer()}</footer>
+	<footer class="border-t">
+		<p class="mx-auto w-full max-w-6xl px-4 py-4 text-sm text-muted-foreground sm:px-6">
+			{m.footer_disclaimer()}
+		</p>
+	</footer>
 </div>

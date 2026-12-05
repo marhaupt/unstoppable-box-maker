@@ -5,6 +5,7 @@
 	import type { OrbitControls as OrbitControlsType } from 'three/examples/jsm/controls/OrbitControls.js';
 	import { mode } from 'mode-watcher';
 	import type { BoxMesh } from '#lib/geometry/box.js';
+	import { boxWidth } from '#lib/box/defaults.js';
 	import type { Box } from '#lib/box/types.js';
 	import { cssColor } from './theme.js';
 
@@ -24,9 +25,7 @@
 	$effect(() => () => geometry.dispose());
 
 	const a = $derived(box.advanced);
-	const width = $derived(
-		box.slots.reduce((sum, s) => sum + s.depth, 0) + (box.slots.length + 1) * a.wall
-	);
+	const width = $derived(boxWidth(box));
 	const size = $derived(Math.max(width, a.length, a.height));
 	const slotBox = $derived.by(() => {
 		const s = highlight === null ? undefined : box.slots[highlight];
