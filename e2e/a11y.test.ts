@@ -2,6 +2,8 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 const scan = async (page: Page) => {
+	// axe samples colours; a running transition (focus highlight of the slot row) gives a blend
+	await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
 	const { violations } = await new AxeBuilder({ page }).analyze();
 	expect(
 		violations

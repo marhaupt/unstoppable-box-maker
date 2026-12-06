@@ -36,4 +36,5 @@
 - The form validation imports only the valibot adapter, which removes a build warning about an unused server-only validator and shaves about 1 kB (gzip) off the client.
 - A README guide and issue and pull request templates for adding games and presets.
 - The dev server keeps working while builds, tests and checks run: messages are compiled to real files and `build/` is not watched.
+- The accessibility test no longer fails at random: dark-theme hint text on a highlighted slot row had too little contrast, and the scan only passed while the row colour was still fading in.
 - Scaffold the SvelteKit app, tooling, docs and shared box types.
