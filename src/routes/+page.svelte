@@ -11,6 +11,7 @@
 	import { valibotClient } from 'sveltekit-superforms/adapters/valibot';
 	import BoxForm from '#lib/components/box/BoxForm.svelte';
 	import GuideSheet from '#lib/components/box/GuideSheet.svelte';
+	import RelatedDialog from '#lib/components/box/RelatedDialog.svelte';
 	import VersionDialog from '#lib/components/box/VersionDialog.svelte';
 	import PreviewPanel from '#lib/components/box/PreviewPanel.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -118,6 +119,7 @@
 			</h1>
 			<div class="flex shrink-0 items-center gap-2">
 				<GuideSheet />
+				<RelatedDialog />
 				<Button
 					onclick={toggleMode}
 					variant="outline"

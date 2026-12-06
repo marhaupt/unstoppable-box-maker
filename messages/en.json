@@ -94,5 +94,9 @@
 	"guide_step_3": "Check the box size readout against your game box.",
 	"guide_step_4": "Advanced sizes change the box for other games; the defaults fit Unstoppable.",
 	"guide_step_5": "Download the STL. Print it floor down, slots up. Add supports only under the bottom window roof (paint them or use a support enforcer in your slicer).",
-	"guide_step_6": "Share or bookmark the link: it contains the whole box."
+	"guide_step_6": "Share or bookmark the link: it contains the whole box.",
+	"related_open": "Inserts",
+	"related_title": "Related inserts",
+	"related_intro": "Full inserts for the games, made by the same author.",
+	"related_wip": "Work in progress"
 }

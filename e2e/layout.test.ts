@@ -123,3 +123,18 @@ test('the How to use sheet opens, traps focus, closes on Escape and returns focu
 	await expect(dialog).toBeHidden();
 	await expect(button).toBeFocused();
 });
+
+test('the Inserts dialog links to MakerWorld and marks the work in progress', async ({ page }) => {
+	await page.goto('/', { waitUntil: 'networkidle' });
+	await page.getByRole('button', { name: 'Inserts' }).click();
+	const dialog = page.getByRole('dialog', { name: 'Related inserts' });
+	const link = dialog.getByRole('link', { name: /Tyrant's End insert/ });
+	await expect(link).toHaveAttribute(
+		'href',
+		'https://makerworld.com/en/models/3294709-unstoppable-tyrant-s-end-insert'
+	);
+	await expect(link).toHaveAttribute('target', '_blank');
+	await expect(link).toHaveAttribute('rel', /noopener/);
+	await expect(dialog.getByText('Work in progress')).toBeVisible();
+	await expect(dialog.getByRole('link')).toHaveCount(1);
+});

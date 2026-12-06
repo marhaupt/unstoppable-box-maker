@@ -16,6 +16,7 @@
 - Shared links show a preview image in social networks and chats.
 - The app is now called Unstoppable Box Maker.
 - A How to use button in the header opens a short step-by-step guide in a side panel.
+- An Inserts button in the header lists related full inserts, with a link to the Tyrant's End insert on MakerWorld.
 - The size readout estimates the PLA weight and filament length of a solid print.
 - The 3D preview labels every slot with its number and name in a column beside the box, joined to the slot by a thin line and never overlapping; a button next to Reset view hides the labels.
 

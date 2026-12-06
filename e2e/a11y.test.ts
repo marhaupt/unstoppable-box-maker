@@ -43,6 +43,12 @@ for (const scheme of ['light', 'dark'] as const) {
 				await scan(page);
 			});
 
+			test('inserts dialog open', async ({ page }) => {
+				await page.getByRole('button', { name: 'Inserts' }).click();
+				await expect(page.getByRole('dialog')).toBeVisible();
+				await scan(page);
+			});
+
 			test('features dialog open', async ({ page }) => {
 				await page.getByRole('button', { name: /^v?\d+\.\d+\.\d+/ }).click();
 				await expect(page.getByRole('dialog')).toBeVisible();
