@@ -33,5 +33,6 @@
 - Security headers and a strict Content-Security-Policy, checked by an e2e test.
 - Automated accessibility checks (axe) in light and dark, on phone and desktop; the preview region no longer wraps a focusable canvas in an image role.
 - The form validation imports only the valibot adapter, which removes a build warning about an unused server-only validator and shaves about 1 kB (gzip) off the client.
+- A README guide and issue and pull request templates for adding games and presets.
 - The dev server keeps working while builds, tests and checks run: messages are compiled to real files and `build/` is not watched.
 - Scaffold the SvelteKit app, tooling, docs and shared box types.

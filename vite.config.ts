@@ -46,9 +46,14 @@ export default defineConfig({
 		paraglideVitePlugin({
 			project: './project.inlang',
 			outdir: './src/lib/paraglide',
+			// Physical files: the default virtual modules exist only inside the Vite process that
+			// compiled them, so a build, test run or `prepare` overwriting the outdir broke a running dev server.
+			outputStructure: 'message-modules',
 			emitTsDeclarations: true
 		})
 	],
+	// A build writes build/ and .svelte-kit/output; without this the dev server reloads the page on each one.
+	server: { watch: { ignored: ['**/build/**', '**/.svelte-kit/output/**'] } },
 	test: {
 		expect: { requireAssertions: true },
 		projects: [
