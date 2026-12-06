@@ -3,6 +3,8 @@
 Generate printable STL card boxes for board game inserts of the Unstoppable system (Unstoppable,
 Dungeon Crawler Carl: Unstoppable and other games or expansions on it).
 
+**Open the app: https://unstoppable-box-maker.vercel.app**
+
 You enter only slot depths in millimetres. The app builds the box in your browser, shows a live 3D
 preview and downloads one STL per box. There is no server; the whole box lives in the URL hash, so a
 link shares it.
