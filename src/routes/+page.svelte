@@ -10,6 +10,7 @@
 	import { superForm } from 'sveltekit-superforms';
 	import { valibotClient } from 'sveltekit-superforms/adapters/valibot';
 	import BoxForm from '#lib/components/box/BoxForm.svelte';
+	import GuideSheet from '#lib/components/box/GuideSheet.svelte';
 	import VersionDialog from '#lib/components/box/VersionDialog.svelte';
 	import PreviewPanel from '#lib/components/box/PreviewPanel.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -106,23 +107,28 @@
 		<div
 			class="mx-auto flex h-14 w-full max-w-[1600px] items-center justify-between gap-4 px-4 sm:h-16 sm:px-6"
 		>
-			<h1 class="flex items-center gap-2.5 text-2xl font-bold tracking-wider sm:text-4xl">
+			<h1
+				class="flex min-w-0 items-center gap-2 text-xl leading-none font-bold tracking-wider sm:gap-2.5 sm:text-4xl"
+			>
 				<PackageIcon
-					class="size-8 bg-primary p-1 text-primary-foreground sm:size-9"
+					class="size-8 shrink-0 bg-primary p-1 text-primary-foreground sm:size-9"
 					aria-hidden="true"
 				/>
 				{m.app_title()}
 			</h1>
-			<Button
-				onclick={toggleMode}
-				variant="outline"
-				size="icon"
-				class="border-white/25 bg-transparent text-inherit hover:bg-white/10 hover:text-inherit dark:border-white/25 dark:bg-transparent dark:hover:bg-white/10"
-				aria-label={m.theme_toggle()}
-			>
-				<SunIcon class="dark:hidden" />
-				<MoonIcon class="hidden dark:block" />
-			</Button>
+			<div class="flex shrink-0 items-center gap-2">
+				<GuideSheet />
+				<Button
+					onclick={toggleMode}
+					variant="outline"
+					size="icon"
+					class="border-white/25 bg-transparent text-inherit hover:bg-white/10 hover:text-inherit dark:border-white/25 dark:bg-transparent dark:hover:bg-white/10"
+					aria-label={m.theme_toggle()}
+				>
+					<SunIcon class="dark:hidden" />
+					<MoonIcon class="hidden dark:block" />
+				</Button>
+			</div>
 		</div>
 	</header>
 	<main

@@ -86,5 +86,13 @@
 	"preview_reset": "Reset view",
 	"preview_labels": "Slot labels",
 	"preview_error": "The preview could not be built.",
-	"preview_retry": "Try again"
+	"preview_retry": "Try again",
+	"guide_open": "How to use",
+	"guide_title": "How to use",
+	"guide_step_1": "Pick a preset or start from the default box.",
+	"guide_step_2": "Measure each card stack in mm, with sleeves, as you store them (a caliper helps). One slot per stack; names are optional and help you find your way.",
+	"guide_step_3": "Check the box size readout against your game box.",
+	"guide_step_4": "Advanced sizes change the box for other games; the defaults fit Unstoppable.",
+	"guide_step_5": "Download the STL. Print it floor down, slots up. Add supports only under the bottom window roof (paint them or use a support enforcer in your slicer).",
+	"guide_step_6": "Share or bookmark the link: it contains the whole box."
 }

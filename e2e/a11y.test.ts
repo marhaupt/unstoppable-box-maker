@@ -3,7 +3,9 @@ import { expect, test, type Page } from '@playwright/test';
 
 const scan = async (page: Page) => {
 	// axe samples colours; a running transition (focus highlight of the slot row) gives a blend
-	await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
+	await page.evaluate(() =>
+		Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {})))
+	);
 	const { violations } = await new AxeBuilder({ page }).analyze();
 	expect(
 		violations
@@ -32,6 +34,12 @@ for (const scheme of ['light', 'dark'] as const) {
 			test('validation error shown', async ({ page }) => {
 				await page.getByLabel('Depth of slot 1 in mm').fill('0.1');
 				await expect(page.locator('[aria-invalid="true"]').first()).toBeVisible();
+				await scan(page);
+			});
+
+			test('how to use sheet open', async ({ page }) => {
+				await page.getByRole('button', { name: 'How to use' }).click();
+				await expect(page.getByRole('dialog')).toBeVisible();
 				await scan(page);
 			});
 

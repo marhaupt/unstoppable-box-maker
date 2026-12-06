@@ -106,3 +106,20 @@ for (const width of [1280, 390]) {
 		});
 	}
 }
+
+test('the How to use sheet opens, traps focus, closes on Escape and returns focus', async ({
+	page
+}) => {
+	await page.goto('/', { waitUntil: 'networkidle' });
+	const button = page.getByRole('button', { name: 'How to use' });
+	await button.click();
+	const dialog = page.getByRole('dialog', { name: 'How to use' });
+	await expect(dialog).toBeVisible();
+	await expect(dialog.getByRole('listitem')).toHaveCount(6);
+	await page.keyboard.press('Tab');
+	await page.keyboard.press('Tab');
+	expect(await dialog.evaluate((el) => el.contains(document.activeElement))).toBe(true);
+	await page.keyboard.press('Escape');
+	await expect(dialog).toBeHidden();
+	await expect(button).toBeFocused();
+});
