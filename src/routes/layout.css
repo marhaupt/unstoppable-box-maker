@@ -12,21 +12,21 @@
 @custom-variant noapp (@media not ((min-width: 64rem) and (min-height: 40rem)));
 
 :root {
-	--background: oklch(0.965 0.008 85);
-	--foreground: oklch(0.22 0.015 60);
-	--card: oklch(0.985 0.005 85);
-	--card-foreground: oklch(0.22 0.015 60);
-	--popover: oklch(0.985 0.005 85);
-	--popover-foreground: oklch(0.22 0.015 60);
-	--primary: oklch(0.78 0.165 78);
+	--background: oklch(0.955 0.01 80);
+	--foreground: oklch(0.2 0.015 60);
+	--card: oklch(0.99 0.004 85);
+	--card-foreground: oklch(0.2 0.015 60);
+	--popover: oklch(0.99 0.004 85);
+	--popover-foreground: oklch(0.2 0.015 60);
+	--primary: oklch(0.76 0.17 75);
 	--primary-foreground: oklch(0.2 0.02 60);
 	--secondary: oklch(0.93 0.01 85);
-	--secondary-foreground: oklch(0.22 0.015 60);
+	--secondary-foreground: oklch(0.2 0.015 60);
 	--muted: oklch(0.93 0.01 85);
-	--muted-foreground: oklch(0.46 0.02 65);
+	--muted-foreground: oklch(0.45 0.02 65);
 	--accent: oklch(0.91 0.05 85);
-	--accent-foreground: oklch(0.22 0.015 60);
-	--destructive: oklch(0.5 0.2 27);
+	--accent-foreground: oklch(0.2 0.015 60);
+	--destructive: oklch(0.52 0.19 28);
 	--warning: oklch(0.5 0.13 65);
 	--preview-box: oklch(0.58 0.03 70);
 	--preview-hi: oklch(0.75 0.18 65);
@@ -34,14 +34,16 @@
 	--preview-grid: oklch(0.89 0.01 80);
 	--preview-grid-mid: oklch(0.79 0.015 80);
 	--border: oklch(0.86 0.012 80);
-	--input: oklch(0.62 0.015 80);
-	--ring: oklch(0.6 0.16 70);
+	--input: oklch(0.6 0.015 80);
+	--ring: oklch(0.52 0.15 62);
+	--edge: oklch(0.56 0.14 66);
+	--floor: oklch(0.93 0.012 80);
 	--chart-1: oklch(0.87 0 0);
 	--chart-2: oklch(0.556 0 0);
 	--chart-3: oklch(0.439 0 0);
 	--chart-4: oklch(0.371 0 0);
 	--chart-5: oklch(0.269 0 0);
-	--radius: 0.25rem;
+	--radius: 0;
 	--sidebar: oklch(0.985 0 0);
 	--sidebar-foreground: oklch(0.145 0 0);
 	--sidebar-primary: oklch(0.205 0 0);
@@ -53,21 +55,21 @@
 }
 
 .dark {
-	--background: oklch(0.15 0.006 50);
-	--foreground: oklch(0.95 0.01 85);
-	--card: oklch(0.2 0.008 50);
-	--card-foreground: oklch(0.95 0.01 85);
-	--popover: oklch(0.22 0.008 50);
-	--popover-foreground: oklch(0.95 0.01 85);
-	--primary: oklch(0.8 0.17 72);
+	--background: oklch(0.13 0.008 50);
+	--foreground: oklch(0.96 0.01 85);
+	--card: oklch(0.19 0.01 50);
+	--card-foreground: oklch(0.96 0.01 85);
+	--popover: oklch(0.21 0.01 50);
+	--popover-foreground: oklch(0.96 0.01 85);
+	--primary: oklch(0.82 0.17 75);
 	--primary-foreground: oklch(0.18 0.02 60);
 	--secondary: oklch(0.27 0.008 50);
-	--secondary-foreground: oklch(0.95 0.01 85);
+	--secondary-foreground: oklch(0.96 0.01 85);
 	--muted: oklch(0.25 0.008 50);
-	--muted-foreground: oklch(0.76 0.015 75);
+	--muted-foreground: oklch(0.75 0.015 75);
 	--accent: oklch(0.33 0.06 70);
-	--accent-foreground: oklch(0.95 0.01 85);
-	--destructive: oklch(0.72 0.17 25);
+	--accent-foreground: oklch(0.96 0.01 85);
+	--destructive: oklch(0.75 0.16 28);
 	--warning: oklch(0.82 0.15 85);
 	--preview-box: oklch(0.78 0.02 80);
 	--preview-hi: oklch(0.8 0.17 75);
@@ -76,7 +78,9 @@
 	--preview-grid-mid: oklch(0.37 0.012 60);
 	--border: oklch(0.31 0.01 50);
 	--input: oklch(0.52 0.014 60);
-	--ring: oklch(0.8 0.17 72);
+	--ring: oklch(0.82 0.17 75);
+	--edge: oklch(0.62 0.15 70);
+	--floor: oklch(0.105 0.006 50);
 	--chart-1: oklch(0.87 0 0);
 	--chart-2: oklch(0.556 0 0);
 	--chart-3: oklch(0.439 0 0);
@@ -109,6 +113,8 @@
 	--color-chart-2: var(--chart-2);
 	--color-chart-1: var(--chart-1);
 	--color-ring: var(--ring);
+	--color-edge: var(--edge);
+	--color-floor: var(--floor);
 	--color-input: var(--input);
 	--color-border: var(--border);
 	--color-destructive: var(--destructive);
@@ -138,10 +144,21 @@
 
 @layer base {
 	* {
-		@apply border-border outline-ring/50;
+		@apply border-border;
 	}
 	body {
 		@apply bg-background text-foreground;
+		font-size: 0.9375rem;
+		line-height: 1.4667;
+	}
+	/* One solid ring for every control, in both themes (3:1 or better on the ground). */
+	:focus-visible {
+		outline: 2px solid var(--ring);
+		outline-offset: 2px;
+	}
+	button,
+	[role='button'] {
+		touch-action: manipulation;
 	}
 	html {
 		@apply font-sans;
@@ -195,26 +212,141 @@
 		);
 		color: oklch(0.96 0.01 85);
 	}
-	/* Scoreboard: lit amber digits on black glass, the same in light and dark. */
-	.scoreboard {
-		background-color: oklch(0.14 0.006 50);
-		background-image: repeating-linear-gradient(
-			0deg,
-			transparent 0 2px,
-			oklch(1 0 0 / 0.035) 2px 3px
+	/* The 8 mm 45-degree chamfer of the box itself, on two opposite corners. */
+	.chamfer,
+	.chamfer-edge {
+		--c: 8px;
+		clip-path: polygon(
+			var(--c) 0,
+			100% 0,
+			100% calc(100% - var(--c)),
+			calc(100% - var(--c)) 100%,
+			0 100%,
+			0 var(--c)
 		);
+	}
+	/* Chamfer with an edge: the host paints the edge colour, ::before the fill (--fill is a background value), inset by the edge width. */
+	.chamfer-edge {
+		--b: 1px;
+		position: relative;
+		isolation: isolate;
+		background: var(--edge-color, var(--input));
+	}
+	.chamfer-edge::before {
+		content: '';
+		position: absolute;
+		z-index: -1;
+		inset: var(--bt, var(--b)) var(--b) var(--bb, var(--b));
+		--c2: calc(var(--c) - var(--b) * 0.586);
+		background: var(--fill, var(--card));
+		clip-path: polygon(
+			var(--c2) 0,
+			100% 0,
+			100% calc(100% - var(--c2)),
+			calc(100% - var(--c2)) 100%,
+			0 100%,
+			0 var(--c2)
+		);
+	}
+	/* Scoreboard glass: lit amber digits on black glass, the same in light and dark. */
+	.scoreboard,
+	.scoreboard-band {
+		--b: 2px;
+		--edge-color: oklch(0.62 0.15 70);
+		--fill:
+			repeating-linear-gradient(0deg, transparent 0 2px, oklch(1 0 0 / 0.035) 2px 3px),
+			oklch(0.12 0.008 50);
 		color: oklch(0.82 0.17 75);
 		text-shadow: 0 0 14px oklch(0.8 0.17 72 / 0.35);
+	}
+	/* Last valid box while the form is invalid: red edge, hatch, dim digits, no glow. */
+	.scoreboard[data-stale='true'],
+	.scoreboard-band[data-stale='true'] {
+		--edge-color: oklch(0.7 0.18 28);
+		--fill:
+			repeating-linear-gradient(135deg, transparent 0 6px, oklch(1 0 0 / 0.05) 6px 7px),
+			oklch(0.12 0.008 50);
+		color: oklch(0.72 0.09 75);
+		text-shadow: none;
 	}
 	.scoreboard-dim {
 		color: oklch(0.78 0.01 70);
 		text-shadow: none;
 	}
+	/* One "lights on" sweep over the glass at page load. */
+	@media (prefers-reduced-motion: no-preference) {
+		.scoreboard-band::after {
+			content: '';
+			position: absolute;
+			inset: 0;
+			pointer-events: none;
+			background: linear-gradient(
+				100deg,
+				transparent 35%,
+				oklch(0.95 0.1 85 / 0.22) 50%,
+				transparent 65%
+			);
+			transform: translateX(-100%);
+			animation: sweep 600ms ease-out 300ms 1 forwards;
+		}
+	}
+	/* Keycap lip: the primary button sits proud and presses down. */
+	.keycap {
+		--b: 2px;
+		--bb: 4px;
+		--edge-color: var(--edge);
+		--fill: var(--primary);
+		color: var(--primary-foreground);
+		transition:
+			transform 120ms,
+			filter 120ms;
+	}
+	.keycap::before {
+		transition: inset 120ms;
+	}
+	.keycap:hover:not(:disabled) {
+		filter: brightness(1.06);
+	}
+	.keycap:active:not(:disabled) {
+		--bb: 2px;
+		transform: translateY(2px);
+	}
+	.keycap:disabled {
+		--edge-color: var(--input);
+		--fill: var(--muted);
+		color: var(--muted-foreground);
+	}
+	/* Chamfered controls are clipped, so the focus ring is drawn by their wrapper: a drop-shadow follows the clipped shape. */
+	.chamfer-focus:has(:focus-visible) {
+		filter: drop-shadow(2px 0 0 var(--background)) drop-shadow(-2px 0 0 var(--background))
+			drop-shadow(0 2px 0 var(--background)) drop-shadow(0 -2px 0 var(--background))
+			drop-shadow(2px 0 0 var(--ring)) drop-shadow(-2px 0 0 var(--ring))
+			drop-shadow(0 2px 0 var(--ring)) drop-shadow(0 -2px 0 var(--ring));
+	}
+	.chamfer-focus :focus-visible {
+		outline: none;
+	}
 }
 
-@keyframes tick {
+@keyframes sweep {
+	to {
+		transform: translateX(100%);
+	}
+}
+
+@keyframes roll {
 	from {
-		opacity: 0.35;
-		transform: translateY(-3px);
+		opacity: 0;
+		transform: translateY(35%);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	::before,
+	::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
 	}
 }

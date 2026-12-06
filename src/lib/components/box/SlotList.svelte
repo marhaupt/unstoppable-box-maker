@@ -40,7 +40,7 @@
 	<ol class="divide-y divide-border border-y">
 		{#each $form.slots.keys() as i (i)}
 			<li
-				class="grid grid-cols-[2rem_1fr_6.5rem_auto] items-start gap-x-2 py-2 transition-colors {highlight ===
+				class="grid grid-cols-[2.5rem_1fr_7rem_auto] items-start gap-x-2 py-2 transition-colors {highlight ===
 				i
 					? 'bg-accent'
 					: ''}"
@@ -50,7 +50,7 @@
 				onfocusout={() => (highlight = null)}
 			>
 				<span
-					class="grid size-8 place-items-center border border-primary/60 bg-primary/15 font-heading text-base font-semibold tabular-nums"
+					class="grid size-10 place-items-center border border-primary/60 bg-primary/15 font-heading text-base font-semibold tabular-nums"
 				>
 					{i + 1}
 				</span>
@@ -71,7 +71,7 @@
 					decimals={1}
 					inputAttrs={{ 'data-slot-depth': String(i) }}
 				/>
-				<div class="flex h-8 items-center">
+				<div class="flex h-10 items-center">
 					<Button
 						type="button"
 						variant="ghost"

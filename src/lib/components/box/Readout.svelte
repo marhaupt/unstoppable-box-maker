@@ -14,14 +14,14 @@
 	const text = $derived(size.map(formatMm).join(' × '));
 </script>
 
-<div class="scoreboard border-2 border-primary/60 px-4 py-3 {stale ? 'opacity-50' : ''}">
+<div class="scoreboard chamfer-edge px-4 py-3 {stale ? 'opacity-50' : ''}">
 	<p class="text-xs font-semibold tracking-widest uppercase opacity-80">{m.size_label()}</p>
 	<p
 		class="font-heading text-3xl font-semibold tracking-wide tabular-nums sm:text-5xl"
 		data-testid="size-mm"
 	>
 		<!-- Re-created on change so the digits tick in; reduced motion skips it. -->
-		{#key text}<span class="inline-block motion-safe:animate-[tick_250ms_ease-out]">
+		{#key text}<span class="inline-block motion-safe:animate-[roll_220ms_ease-out]">
 				{text}
 			</span>{/key}
 		<span class="text-xl opacity-75">{m.unit_mm()}</span>
