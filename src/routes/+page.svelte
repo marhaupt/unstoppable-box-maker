@@ -98,7 +98,7 @@
 	<meta name="twitter:image" content="/og.png" />
 </svelte:head>
 
-<div class="flex min-h-svh flex-col max-lg:pb-24">
+<div class="flex min-h-svh flex-col app:h-dvh app:overflow-hidden noapp:pb-24">
 	<header class="masthead border-t-4 border-b border-t-primary border-b-primary/40">
 		<div
 			class="mx-auto flex h-14 w-full max-w-[1600px] items-center justify-between gap-4 px-4 sm:h-16 sm:px-6"
@@ -123,15 +123,17 @@
 		</div>
 	</header>
 	<main
-		class="mx-auto grid w-full max-w-[1600px] flex-1 gap-6 px-4 pt-4 pb-6 sm:px-6 lg:grid-cols-[minmax(26rem,30rem)_minmax(0,1fr)] lg:gap-8 lg:pt-6"
+		class="mx-auto grid w-full max-w-[1600px] flex-1 gap-6 px-4 pt-4 pb-6 sm:px-6 app:min-h-0 app:grid-cols-[minmax(26rem,30rem)_minmax(0,1fr)] app:grid-rows-[minmax(0,1fr)] app:gap-8 app:pt-6 app:pb-4"
 	>
-		<aside class="lg:sticky lg:top-4 lg:order-last lg:h-[calc(100svh-6.5rem)] lg:min-h-[30rem]">
+		<aside class="app:order-last app:min-h-0">
 			<PreviewPanel {box} fallback={lastBox} {highlight} />
 		</aside>
 		<BoxForm {sf} bind:highlight bind:advancedOpen />
 	</main>
 	<footer class="border-t">
-		<p class="mx-auto w-full max-w-[1600px] px-4 py-4 text-sm text-muted-foreground sm:px-6">
+		<p
+			class="mx-auto w-full max-w-[1600px] px-4 py-4 text-sm text-muted-foreground sm:px-6 app:py-2"
+		>
 			{m.footer_disclaimer()}
 		</p>
 	</footer>

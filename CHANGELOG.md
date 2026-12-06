@@ -9,6 +9,7 @@
 - The box lives in the page link, so you can bookmark or share it; Copy link copies it, and unreadable links fall back to the default box with a notice.
 - Download STL button with a note that the bottom window needs supports.
 - Dark stone and amber look in light and dark themes, scoreboard-style size readout, phone layout with a sticky download bar.
+- On a large window the page is a fixed frame: header, footer, preview and download stay in view and only the slot list scrolls.
 - Shared links show a preview image in social networks and chats.
 
 ### Fixed

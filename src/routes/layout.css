@@ -7,6 +7,9 @@
 @import '@fontsource/barlow-condensed/700.css';
 
 @custom-variant dark (&:is(.dark *));
+/* App layout: a fixed frame with a scrolling form column. Smaller or shorter windows scroll as a document. */
+@custom-variant app (@media (min-width: 64rem) and (min-height: 40rem));
+@custom-variant noapp (@media not ((min-width: 64rem) and (min-height: 40rem)));
 
 :root {
 	--background: oklch(0.965 0.008 85);
@@ -145,6 +148,12 @@
 		/* Keeps a focused field clear of the sticky phone bar. */
 		scroll-padding-bottom: 6rem;
 	}
+	/* The app frame never scrolls, not even to reveal a focused control. */
+	@variant app {
+		html {
+			overflow: hidden;
+		}
+	}
 	h1,
 	h2,
 	h3 {
@@ -153,6 +162,18 @@
 }
 
 @layer components {
+	/* Scroll container with a soft shadow at an edge only while there is more to scroll that way. */
+	.scroll-shadows {
+		scrollbar-width: thin;
+		scrollbar-color: var(--border) transparent;
+		background:
+			linear-gradient(var(--background) 30%, transparent) top / 100% 2rem local no-repeat,
+			linear-gradient(transparent, var(--background) 70%) bottom / 100% 2rem local no-repeat,
+			radial-gradient(farthest-side at 50% 0, oklch(0 0 0 / 0.22), transparent) top / 100% 0.5rem
+				scroll no-repeat,
+			radial-gradient(farthest-side at 50% 100%, oklch(0 0 0 / 0.22), transparent) bottom / 100%
+				0.5rem scroll no-repeat;
+	}
 	/* The masthead is dark stone in both themes, with faint scanlines like a studio monitor. */
 	.masthead {
 		background-color: oklch(0.17 0.007 50);

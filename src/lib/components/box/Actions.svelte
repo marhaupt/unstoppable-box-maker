@@ -45,16 +45,16 @@
 	};
 </script>
 
-<!-- Phone: a sticky bar at the bottom of the screen; desktop: inline under the readout. -->
+<!-- Phone and short windows: a sticky bar at the bottom of the screen; app layout: inline under the readout. -->
 <div
-	class="flex gap-2 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-20 max-lg:border-t max-lg:bg-card max-lg:p-3 max-lg:pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+	class="flex gap-2 noapp:fixed noapp:inset-x-0 noapp:bottom-0 noapp:z-20 noapp:border-t noapp:bg-card noapp:p-3 noapp:pb-[max(0.75rem,env(safe-area-inset-bottom))]"
 >
 	<Tooltip.Root disabled={!!box}>
 		<Tooltip.Trigger>
 			{#snippet child({ props })}
 				<!-- A disabled button gets no hover events, so the tooltip hangs on a wrapper. -->
-				<span {...props} class="inline-flex max-lg:flex-1">
-					<Button type="button" size="lg" class="max-lg:w-full" disabled={!box} onclick={download}>
+				<span {...props} class="inline-flex noapp:flex-1">
+					<Button type="button" size="lg" class="noapp:w-full" disabled={!box} onclick={download}>
 						<DownloadIcon />{m.download()}
 					</Button>
 				</span>

@@ -44,13 +44,24 @@
 	};
 </script>
 
-<form method="POST" use:enhance class="space-y-6" onsubmit={(e) => e.preventDefault()}>
+<form
+	method="POST"
+	use:enhance
+	class="flex flex-col gap-6 app:min-h-0"
+	onsubmit={(e) => e.preventDefault()}
+>
 	<PresetPicker onpick={pick} />
 	<Field form={sf} name="name" label={m.box_name_label()} placeholder={m.box_name_placeholder()} />
-	<section class="space-y-3">
-		<h2 class="text-xl">{m.slots_heading()}</h2>
-		<p class="text-sm text-muted-foreground">{m.slots_help()}</p>
-		<SlotList {sf} bind:highlight />
-	</section>
-	<AdvancedSection {sf} bind:open={advancedOpen} />
+	<!-- App layout: only this part scrolls; the padding keeps a focused field clear of the edges. -->
+	<div
+		data-testid="form-scroll"
+		class="app:scroll-shadows relative space-y-6 app:-mx-3 app:min-h-0 app:flex-1 app:scroll-py-8 app:overflow-y-auto app:px-3"
+	>
+		<section class="space-y-3">
+			<h2 class="text-xl">{m.slots_heading()}</h2>
+			<p class="text-sm text-muted-foreground">{m.slots_help()}</p>
+			<SlotList {sf} bind:highlight />
+		</section>
+		<AdvancedSection {sf} bind:open={advancedOpen} />
+	</div>
 </form>
