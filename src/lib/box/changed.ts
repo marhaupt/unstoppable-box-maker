@@ -7,6 +7,7 @@ export const isChanged = (value: unknown, def: number) =>
 	typeof value !== 'number' || hundredths(value) !== hundredths(def);
 
 export const changedKeys = (a: Advanced) =>
-	(Object.keys(DEFAULT_ADVANCED) as (keyof Advanced)[]).filter((k) =>
-		isChanged(a[k], DEFAULT_ADVANCED[k])
-	);
+	(Object.keys(DEFAULT_ADVANCED) as (keyof Advanced)[]).filter((k) => {
+		const d = DEFAULT_ADVANCED[k];
+		return typeof d === 'boolean' ? a[k] !== d : isChanged(a[k], d);
+	});

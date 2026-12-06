@@ -2,12 +2,12 @@ import * as v from 'valibot';
 import { expect, it } from 'vitest';
 import { DEFAULT_ADVANCED } from '#lib/box/defaults.js';
 import { ADVANCED_LIMITS, BoxSchema, MAX_SLOTS, SLOT_DEPTH_RANGE } from '#lib/box/schema.js';
-import type { Advanced, Box } from '#lib/box/types.js';
+import type { Advanced, AdvancedNumberKey, Box } from '#lib/box/types.js';
 import { buildBoxMesh } from './box';
 
 // Deterministic PRNG so a failure is reproducible.
 const rng = (seed: number) => () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32;
-const keys = Object.keys(ADVANCED_LIMITS) as (keyof Advanced)[];
+const keys = Object.keys(ADVANCED_LIMITS) as AdvancedNumberKey[];
 
 /** Closed 2-manifold: every directed edge appears once and has its reverse. */
 const isClosed = (indices: Uint32Array) => {
@@ -46,7 +46,7 @@ it('every schema-valid box builds into a closed solid with positive volume', asy
 	const rand = rng(42);
 	let valid = 0;
 	for (let i = 0; i < 6000 && valid < 300; i++) {
-		const advanced = { ...DEFAULT_ADVANCED };
+		const advanced = { ...DEFAULT_ADVANCED, window: rand() < 0.8 };
 		for (const k of keys) {
 			const [lo, hi] = ADVANCED_LIMITS[k];
 			const r = rand();

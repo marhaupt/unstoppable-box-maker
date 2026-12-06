@@ -28,3 +28,10 @@ it('cross-field checks are exact at the boundary despite float arithmetic', () =
 	expect(ok({ ...NO_CUTOUT, windowWidth: 20, windowChamfer: 10, windowHeight: 10 })).toBe(true);
 	expect(ok({ ...NO_CUTOUT, windowWidth: 20, windowChamfer: 10.01, windowHeight: 11 })).toBe(false);
 });
+
+it('window checks are skipped while the window switch is off', () => {
+	expect(ok({ windowHeight: 99, windowChamfer: 99 })).toBe(false);
+	expect(ok({ window: false, windowHeight: 99, windowWidth: 400, windowChamfer: 99 })).toBe(false); // range still applies
+	expect(ok({ window: false, windowHeight: 99, windowChamfer: 99 })).toBe(true);
+	expect(ok({ window: 'false' })).toBe(false);
+});

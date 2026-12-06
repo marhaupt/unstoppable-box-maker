@@ -34,8 +34,8 @@ test('phone: the sticky bar never covers a focused field or the footer', async (
 			return bar!.getBoundingClientRect().top;
 		});
 	await page.getByRole('button', { name: 'Advanced' }).click();
-	await page.getByLabel('Window corner chamfer').focus();
-	const field = await page.getByLabel('Window corner chamfer').boundingBox();
+	await page.getByLabel('Bottom cut-out corner chamfer').focus();
+	const field = await page.getByLabel('Bottom cut-out corner chamfer').boundingBox();
 	expect(field!.y + field!.height).toBeLessThanOrEqual(await barTop());
 	await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
 	const textBottom = await page.getByText(/Unofficial fan tool/).evaluate((el) => {

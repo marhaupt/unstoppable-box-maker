@@ -11,6 +11,8 @@
 	import SizeDigits from './SizeDigits.svelte';
 
 	let { box, fallback }: { box: Box | null; fallback: Box } = $props();
+	// No window, no supports: the note follows the shown box (the last valid one while the form is invalid).
+	const needsSupports = $derived((box ?? fallback).advanced.window);
 
 	const download = async () => {
 		if (!box) return;
@@ -94,7 +96,9 @@
 				aria-hidden="true"
 			/>{m.download_invalid()}{/if}
 	</p>
-	<p class="col-start-1 row-start-1 text-muted-foreground" class:invisible={!box}>
-		{m.supports_note()}
-	</p>
+	{#if needsSupports}
+		<p class="col-start-1 row-start-1 text-muted-foreground" class:invisible={!box}>
+			{m.supports_note()}
+		</p>
+	{/if}
 </div>

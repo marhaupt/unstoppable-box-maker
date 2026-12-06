@@ -1,5 +1,5 @@
 import * as v from 'valibot';
-import type { Advanced } from './types';
+import type { AdvancedNumberKey } from './types';
 
 export { boxWidth } from './defaults';
 
@@ -13,7 +13,7 @@ export const SLOT_DEPTH_RANGE = [0.5, 100] as const;
 export const MIN_BRIDGE_MM = 1;
 
 /** [min, max] in mm per advanced field; the UI shows them next to `err_out_of_range`. */
-export const ADVANCED_LIMITS: Record<keyof Advanced, readonly [number, number]> = {
+export const ADVANCED_LIMITS: Record<AdvancedNumberKey, readonly [number, number]> = {
 	wall: [0.8, 5],
 	floor: [0.8, 5],
 	length: [40, 300],
@@ -62,8 +62,9 @@ const h = hundredths;
 const BRIDGE = h(MIN_BRIDGE_MM);
 const hasCutout = (a: { cutoutDepth: number; cutoutWidth: number }) =>
 	a.cutoutDepth > 0 && a.cutoutWidth > 0;
-const hasWindow = (a: { windowHeight: number; windowWidth: number }) =>
-	a.windowHeight > 0 && a.windowWidth > 0;
+// An off switch ignores the window fields (they keep their values), so no window check applies.
+const hasWindow = (a: { window: boolean; windowHeight: number; windowWidth: number }) =>
+	a.window && a.windowHeight > 0 && a.windowWidth > 0;
 
 export const AdvancedSchema = v.pipe(
 	v.object({
@@ -75,6 +76,7 @@ export const AdvancedSchema = v.pipe(
 		cutoutWidth: num(...L.cutoutWidth, 2),
 		cutoutChamfer: num(...L.cutoutChamfer, 2),
 		topChamfer: num(...L.topChamfer, 2),
+		window: v.boolean('err_invalid'),
 		windowHeight: num(...L.windowHeight, 2),
 		windowWidth: num(...L.windowWidth, 2),
 		windowChamfer: num(...L.windowChamfer, 2)
@@ -82,7 +84,15 @@ export const AdvancedSchema = v.pipe(
 	// Cut-out bottom stays above the window top and the floor. The window may cut the floor.
 	v.forward(
 		v.partialCheck(
-			[['height'], ['floor'], ['cutoutDepth'], ['cutoutWidth'], ['windowHeight'], ['windowWidth']],
+			[
+				['height'],
+				['floor'],
+				['cutoutDepth'],
+				['cutoutWidth'],
+				['window'],
+				['windowHeight'],
+				['windowWidth']
+			],
 			(a) =>
 				!hasCutout(a) ||
 				h(a.height) - h(a.cutoutDepth) >=
@@ -94,7 +104,7 @@ export const AdvancedSchema = v.pipe(
 	// The window stays below the top edge, also when there is no cut-out.
 	v.forward(
 		v.partialCheck(
-			[['height'], ['windowHeight'], ['windowWidth']],
+			[['height'], ['window'], ['windowHeight'], ['windowWidth']],
 			(a) => !hasWindow(a) || h(a.windowHeight) + BRIDGE <= h(a.height),
 			'err_window_too_tall'
 		),
@@ -111,7 +121,7 @@ export const AdvancedSchema = v.pipe(
 	),
 	v.forward(
 		v.partialCheck(
-			[['length'], ['wall'], ['windowHeight'], ['windowWidth']],
+			[['length'], ['wall'], ['window'], ['windowHeight'], ['windowWidth']],
 			(a) => !hasWindow(a) || h(a.windowWidth) <= h(a.length) - 2 * h(a.wall),
 			'err_opening_too_wide'
 		),
@@ -131,7 +141,7 @@ export const AdvancedSchema = v.pipe(
 	),
 	v.forward(
 		v.partialCheck(
-			[['windowHeight'], ['windowWidth'], ['windowChamfer']],
+			[['window'], ['windowHeight'], ['windowWidth'], ['windowChamfer']],
 			(a) =>
 				!hasWindow(a) ||
 				(2 * h(a.windowChamfer) <= h(a.windowWidth) && h(a.windowChamfer) <= h(a.windowHeight)),

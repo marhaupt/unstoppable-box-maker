@@ -24,9 +24,9 @@ export async function buildBoxMesh(box: Box): Promise<BoxMesh> {
 	const wlo = (L - a.windowWidth) / 2;
 	const whi = (L + a.windowWidth) / 2;
 	if (box.slots.length === 0) throw new Error('Box needs at least one slot');
-	// No cut-out / window when depth or width is 0 (see the schema).
+	// No cut-out / window when depth or width is 0 or the window switch is off (see the schema).
 	const hasCutout = a.cutoutDepth > 0 && a.cutoutWidth > 0;
-	const hasWindow = a.windowHeight > 0 && a.windowWidth > 0;
+	const hasWindow = a.window && a.windowHeight > 0 && a.windowWidth > 0;
 	// Same tolerance as the schema (integer hundredths), so every schema-valid box builds.
 	if (
 		(hasCutout && h(a.cutoutWidth) + 2 * h(a.topChamfer) > h(L) - 2 * h(wall)) ||

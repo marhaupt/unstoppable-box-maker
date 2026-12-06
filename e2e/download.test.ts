@@ -27,7 +27,7 @@ test('download is disabled while the form is invalid', async ({ page }) => {
 });
 
 test('the supports note is shown next to the download', async ({ page }) => {
-	await expect(page.getByText('The bottom window roof needs supports.')).toBeVisible();
+	await expect(page.getByText('The bottom cut-out roof needs supports.')).toBeVisible();
 });
 
 test('copy link is disabled while the form is invalid', async ({ page }) => {

@@ -55,7 +55,7 @@ const fromBase64Url = (s: string) => {
 };
 
 export const encodeBox = async (box: Box): Promise<string> => {
-	const a: Record<string, number> = {};
+	const a: Record<string, number | boolean> = {};
 	for (const k of ADVANCED_KEYS)
 		if (box.advanced[k] !== DEFAULT_ADVANCED[k]) a[k] = box.advanced[k];
 	const compact = {

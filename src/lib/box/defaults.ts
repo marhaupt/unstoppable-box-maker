@@ -9,6 +9,7 @@ export const DEFAULT_ADVANCED: Advanced = {
 	cutoutWidth: 63.28,
 	cutoutChamfer: 8,
 	topChamfer: 8,
+	window: true,
 	windowHeight: 17.6,
 	windowWidth: 63.28,
 	windowChamfer: 8

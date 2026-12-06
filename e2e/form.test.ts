@@ -51,11 +51,11 @@ test('invalid depth shows the error', async ({ page }) => {
 
 test('advanced section: cross-field error and reset', async ({ page }) => {
 	await page.getByRole('button', { name: 'Advanced' }).click();
-	await page.getByLabel('Window height').fill('40');
+	await page.getByLabel('Bottom cut-out height').fill('40');
 	await expect(page.getByText(/cut-out is too deep/)).toBeVisible();
 	await page.getByRole('button', { name: 'Reset to defaults' }).click();
 	await expect(page.getByText(/cut-out is too deep/)).toBeHidden();
-	await expect(page.getByLabel('Window height')).toHaveValue('17.6');
+	await expect(page.getByLabel('Bottom cut-out height')).toHaveValue('17.6');
 });
 
 test('mm values show one decimal with a dot and accept a comma', async ({ page }) => {

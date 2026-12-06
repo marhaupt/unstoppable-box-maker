@@ -22,12 +22,12 @@ One parametric shape covers every box.
   - U side walls 63.28 mm apart (along length from 19.36 to 82.64).
   - U bottom corners chamfered 8 × 8 mm at 45°.
   - Top edge widened by an 8 × 8 mm chamfer, so the opening at the top runs from 11.36 to 90.64.
-- Bottom window: from the bottom of the box up to 17.6 mm, same width 63.28 mm (19.36 to 82.64), top
+- Bottom cut-out (the "window" in code): from the bottom of the box up to 17.6 mm, same width 63.28 mm (19.36 to 82.64), top
   corners chamfered 8 × 8 mm. Cuts through all walls and the floor, so the box is open underneath.
-- All dimensions (wall, length, height, cut-out and window sizes) are parameters, exposed in an
+- All dimensions (wall, length, height, finger and bottom cut-out sizes) are parameters, exposed in an
   "Advanced" section with the defaults above (another game may have other cards or box).
 - Print orientation: floor on the bed, slots up. STL is Z-up, floor at Z = 0.
-- The bottom window roof (17.6 mm above the bed) needs supports; the user adds them in the slicer. The UI
+- The bottom cut-out roof (17.6 mm above the bed) needs supports; the user adds them in the slicer. The UI
   shows a short note.
 
 ### Profile in the length × height plane
@@ -50,15 +50,19 @@ Looking along the width axis (L horizontal, H vertical, defaults, not to scale):
       |                                        |
       |            solid wall                  |
       |                                        |
-      |     +------------------------------+   |   <- 17.6 (window roof)
+      |     +------------------------------+   |   <- 17.6 (cut-out roof)
       |    /                                \  |
-      |   /       bottom window (open)       \ |   window top corners chamfered 8 x 8
+      |   /       bottom cut-out (open)       \ |   cut-out top corners chamfered 8 x 8
       |  |<-------------- 63.28 ------------->||
   ----+--+                                    +--+---- H = 0 (floor underside)
 ```
 
-The window and cut-out share the same width (63.28 mm) and centre; both cut through every wall over
-the full box width. The window also cuts through the floor.
+The bottom and finger cut-outs share the same width (63.28 mm) and centre; both cut through every wall over
+the full box width. The bottom cut-out also cuts through the floor.
+
+The bottom cut-out has an on/off switch (Advanced, default on). Off: the floor is closed, its
+fields keep their values but are hidden and ignored (no geometry, no cross-field checks), and the
+supports note is hidden. The finger cut-out has no switch (its 0 size still disables it).
 
 ## Input
 
@@ -115,6 +119,7 @@ only for checking the fit in a game box.
 - `n` box name, omitted when empty.
 - `s` slots in order: a bare number is the depth in mm (unnamed slot), `[depth, name]` a named one.
 - `a` only the advanced fields that differ from the defaults, by their field names; omitted when none.
+  `window` is a boolean (`false` = no bottom cut-out); a link without it means it is on.
 - Decoder limits: hash ≤ 8192 chars, inflated JSON ≤ 16 KiB; then the shared valibot schema validates
   everything. Only known fields are read, so unknown or `__proto__` keys never reach the box.
 
@@ -170,5 +175,5 @@ floor at Y = −1.6, length 102 is Z, width is X 0..W). Rotate and shift before 
 | FLOOR_3             | 220       | 26.1   | 24676.7      |
 | FLOOR_4             | 220       | 19.0   | 22641.9      |
 
-App output must match dimensions, volume and the shape of the cut-out and window exactly (within float
+App output must match dimensions, volume and the shape of the finger and bottom cut-outs exactly (within float
 tolerance).

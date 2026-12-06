@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 
 test('changed advanced values are highlighted, hinted, counted and resettable', async ({
@@ -9,7 +10,7 @@ test('changed advanced values are highlighted, hinted, counted and resettable', 
 	await header.click();
 	await expect(page.getByRole('note')).toContainText('may not fit Unstoppable games');
 
-	const field = page.getByLabel('Cut-out depth', { exact: true });
+	const field = page.getByLabel('Finger cut-out depth', { exact: true });
 	await expect(page.getByText(/^Default /)).toHaveCount(0);
 	await field.fill('40');
 	await expect(field).toHaveClass(/border-edge/);
@@ -21,7 +22,7 @@ test('changed advanced values are highlighted, hinted, counted and resettable', 
 	await expect(header).toContainText('1 changed');
 	await header.click();
 
-	await page.getByRole('button', { name: 'Reset Cut-out depth to default' }).click();
+	await page.getByRole('button', { name: 'Reset Finger cut-out depth to default' }).click();
 	await expect(field).toHaveValue('38.0');
 	await expect(field).not.toHaveClass(/border-edge/);
 	await expect(page.getByText(/^Default /)).toHaveCount(0);
@@ -39,14 +40,14 @@ test('typing keeps focus in the edited field while an error appears on another o
 	await page.goto('/', { waitUntil: 'networkidle' });
 	await page.getByRole('button', { name: /^Advanced/ }).click();
 
-	// Window width 6 makes the window chamfer (8) too big; the error lands on the chamfer field.
-	const width = page.getByLabel('Window width', { exact: true });
+	// Bottom cut-out width 6 makes its chamfer (8) too big; the error lands on the chamfer field.
+	const width = page.getByLabel('Bottom cut-out width', { exact: true });
 	await width.fill('');
 	await width.pressSequentially('6');
 	await expect(page.getByText('The chamfer does not fit its opening.').first()).toBeVisible();
 	await expect(width).toBeFocused();
 	await expect(width).toHaveValue('6');
-	expect(await focusedLabel(page)).toContain('Window width');
+	expect(await focusedLabel(page)).toContain('Bottom cut-out width');
 	await page.keyboard.type('0');
 	await expect(width).toBeFocused();
 	await expect(width).toHaveValue('60');
@@ -58,4 +59,69 @@ test('typing keeps focus in the edited field while an error appears on another o
 	await expect(page.getByText(/between|out of range|Enter a/i).first()).toBeVisible();
 	await expect(depth).toBeFocused();
 	await expect(depth).toHaveValue('0');
+});
+
+test('switching the bottom cut-out off drops an invalid value so Download is never blocked unseen', async ({
+	page
+}) => {
+	await page.goto('/', { waitUntil: 'networkidle' });
+	await page.getByRole('button', { name: /^Advanced/ }).click();
+	const height = page.getByLabel('Bottom cut-out height', { exact: true });
+	await height.fill('0.1'); // chamfer 8 no longer fits: an error on the chamfer field
+	await expect(page.getByText('The chamfer does not fit its opening.')).toBeVisible();
+	await expect(page.getByRole('button', { name: /Download STL/ })).toBeDisabled();
+	await page.getByRole('switch', { name: 'Bottom cut-out' }).click();
+	await expect(page.getByRole('button', { name: /Download STL/ })).toBeEnabled();
+	await expect(page.getByText('The chamfer does not fit its opening.')).toHaveCount(0);
+	await page.getByRole('switch', { name: 'Bottom cut-out' }).click();
+	await expect(height).toHaveValue('17.6');
+	await expect(page.getByText('The chamfer does not fit its opening.')).toHaveCount(0);
+});
+
+test('the bottom cut-out switch hides its fields and the supports note, and survives reload', async ({
+	page
+}) => {
+	await page.goto('/', { waitUntil: 'networkidle' });
+	const header = page.getByRole('button', { name: /^Advanced/ });
+	await header.click();
+	const sizes = async () => {
+		const [download] = await Promise.all([
+			page.waitForEvent('download'),
+			page.getByRole('button', { name: /Download STL/ }).click()
+		]);
+		return (await readFile(await download.path())).length;
+	};
+	const withCutout = await sizes();
+
+	const height = page.getByLabel('Bottom cut-out height', { exact: true });
+	await height.fill('20');
+	const note = page.getByText('The bottom cut-out roof needs supports.');
+	await expect(note).toBeVisible();
+	const sw = page.getByRole('switch', { name: 'Bottom cut-out' });
+	await expect(sw).toBeChecked();
+	await sw.click();
+	await expect(height).toBeHidden();
+	await expect(page.getByLabel('Bottom cut-out width', { exact: true })).toBeHidden();
+	await expect(note).toHaveCount(0);
+	await expect(header).toContainText('2 changed'); // height 20 + switch
+
+	await page.getByRole('button', { name: 'Reset Bottom cut-out to default' }).click();
+	await expect(sw).toBeChecked();
+	await page.getByRole('button', { name: 'Reset to defaults' }).click();
+	await expect(header).not.toContainText('changed');
+
+	// Off alone: badge, URL round trip, different file.
+	const before = new URL(page.url()).hash;
+	await sw.click();
+	await expect(header).toContainText('1 changed');
+	await expect.poll(() => new URL(page.url()).hash).not.toBe(before);
+	await page.reload({ waitUntil: 'networkidle' }); // a non-default value opens Advanced itself
+	await expect(page.getByRole('switch', { name: 'Bottom cut-out' })).not.toBeChecked();
+	await expect(header).toContainText('1 changed');
+	expect(await sizes()).not.toBe(withCutout);
+
+	await page.getByRole('switch', { name: 'Bottom cut-out' }).click();
+	await expect(height).toBeVisible();
+	await expect(height).toHaveValue('17.6');
+	await expect(note).toBeVisible();
 });

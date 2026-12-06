@@ -2,6 +2,10 @@ import { expect, it } from 'vitest';
 import { changedKeys } from './changed';
 import { DEFAULT_ADVANCED } from './defaults';
 
+it('changedKeys counts the window switch as one changed value', () => {
+	expect(changedKeys({ ...DEFAULT_ADVANCED, window: false })).toEqual(['window']);
+});
+
 it('changedKeys compares by rounded hundredths, not raw floats', () => {
 	expect(changedKeys(DEFAULT_ADVANCED)).toEqual([]);
 	expect(

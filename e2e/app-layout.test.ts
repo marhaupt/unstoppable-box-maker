@@ -72,7 +72,7 @@ for (const [width, height] of [
 		await page.getByRole('combobox', { name: 'Preset' }).click();
 		await page.getByRole('option', { name: 'Core + upgrades' }).first().click();
 		await expect(page.getByText('Loaded Core + upgrades')).toBeVisible();
-		const note = page.getByText('The bottom window roof needs supports.');
+		const note = page.getByText('The bottom cut-out roof needs supports.');
 		const box = (await note.boundingBox())!;
 		const footer = (await page.getByRole('contentinfo').boundingBox())!;
 		expect(box.x).toBeGreaterThanOrEqual(0);

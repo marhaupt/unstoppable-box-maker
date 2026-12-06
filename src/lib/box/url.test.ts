@@ -55,6 +55,14 @@ describe('round trip', () => {
 		expect((await decodeBox('#' + (await encodeBox(base)))).ok).toBe(true);
 	});
 
+	it('keeps the window switch off, and writes the key only then', async () => {
+		const box = { ...base, advanced: { ...DEFAULT_ADVANCED, window: false, windowHeight: 20 } };
+		const hash = await encodeBox(box);
+		expect(await inflate(hash)).toMatchObject({ a: { window: false, windowHeight: 20 } });
+		expect(await decodeBox(hash)).toEqual({ ok: true, box });
+		expect(await inflate(await encodeBox(base))).not.toHaveProperty('a');
+	});
+
 	it('keeps non-default advanced values', async () => {
 		const box = { ...base, advanced: { ...DEFAULT_ADVANCED, wall: 2, height: 80 } };
 		expect(await decodeBox(await encodeBox(box))).toEqual({ ok: true, box });
@@ -140,6 +148,16 @@ describe('untrusted values', () => {
 		expect(await bad({ s: [5], n: 5 })).toBe(false);
 		expect(await bad([])).toBe(false);
 		expect(await bad(null)).toBe(false);
+	});
+	it('rejects non-boolean window values and never throws', async () => {
+		for (const window of ['false', 'true', 0, 1, null, {}, [], [false]])
+			expect(await bad({ s: [5], a: { window } })).toBe(false);
+		expect(await bad({ s: [5], a: { window: false } })).toBe(true);
+	});
+	it('ignores window checks while the window is off', async () => {
+		expect(await bad({ s: [5], a: { window: false, windowHeight: 40, windowChamfer: 40 } })).toBe(
+			true
+		);
 	});
 	it('rejects NaN / Infinity (JSON turns them into null; raw text is invalid)', async () => {
 		expect((await decodeBox(await deflate('{"s":[NaN]}'))).ok).toBe(false);

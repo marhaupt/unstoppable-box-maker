@@ -105,3 +105,22 @@ it('rejects a cut-out that reaches the window', async () => {
 	box.advanced = { ...DEFAULT_ADVANCED, cutoutDepth: 60 };
 	await expect(buildBoxMesh(box)).rejects.toThrow(/Window/);
 });
+
+it('a box without window has a closed floor and the same bbox', async () => {
+	const { Manifold, Mesh } = await getManifold();
+	const box = mkBox([8.5]);
+	const on = await buildBoxMesh(box);
+	const off = await buildBoxMesh({ ...box, advanced: { ...DEFAULT_ADVANCED, window: false } });
+	const a = DEFAULT_ADVANCED;
+	// Window volume: the full width under the floor top, the (N + 1) walls above it.
+	const area = a.windowWidth * a.windowHeight - a.windowChamfer ** 2;
+	const walls = 2 * a.wall;
+	const expected =
+		boxWidth(box) * a.windowWidth * a.floor + walls * (area - a.windowWidth * a.floor);
+	expect(off.volume - on.volume).toBeCloseTo(expected, 1);
+	expect(bbox(off.positions)).toEqual(bbox(on.positions));
+	const m = new Manifold(
+		new Mesh({ numProp: 3, vertProperties: off.positions, triVerts: off.indices })
+	);
+	expect(m.status()).toBe('NoError');
+});

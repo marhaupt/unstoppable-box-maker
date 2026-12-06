@@ -1,20 +1,46 @@
 <script lang="ts">
 	import TriangleAlertIcon from '@lucide/svelte/icons/triangle-alert';
+	import RotateCcwIcon from '@lucide/svelte/icons/rotate-ccw';
 	import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
 	import type { FormPathLeaves, SuperForm } from 'sveltekit-superforms';
 	import * as Alert from '#lib/components/ui/alert/index.js';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import * as Collapsible from '#lib/components/ui/collapsible/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
+	import { Label } from '#lib/components/ui/label/index.js';
+	import { Switch } from '#lib/components/ui/switch/index.js';
+	import * as v from 'valibot';
+	import { ADVANCED_LIMITS, AdvancedSchema } from '#lib/box/schema.js';
 	import { changedKeys } from '#lib/box/changed.js';
 	import { DEFAULT_ADVANCED } from '#lib/box/defaults.js';
-	import type { Box } from '#lib/box/types.js';
+	import type { AdvancedNumberKey, Box } from '#lib/box/types.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import Field from './Field.svelte';
 
 	let { sf, open = $bindable(false) }: { sf: SuperForm<Box>; open: boolean } = $props();
 	// svelte-ignore state_referenced_locally
 	const { form } = sf;
+
+	const WINDOW_KEYS = ['windowHeight', 'windowWidth', 'windowChamfer'] as const;
+	// The window fields are hidden (and unchecked) while off, so an invalid one would block Download
+	// unseen: on switching off, out-of-range or half-typed values go back to the default, and when the
+	// rest still fails a window check (e.g. chamfer vs height) the whole group does.
+	const setWindow = (on: boolean) => {
+		const a = $form.advanced;
+		if (!on) {
+			const bad = (k: (typeof WINDOW_KEYS)[number]) => {
+				const x: unknown = a[k];
+				const [lo, hi] = ADVANCED_LIMITS[k];
+				return typeof x !== 'number' || !Number.isFinite(x) || x < lo || x > hi;
+			};
+			for (const k of WINDOW_KEYS) if (bad(k)) a[k] = DEFAULT_ADVANCED[k];
+			const r = v.safeParse(AdvancedSchema, { ...a, window: true });
+			if (r.issues?.some((i) => v.getDotPath(i)?.startsWith('window')))
+				for (const k of WINDOW_KEYS) a[k] = DEFAULT_ADVANCED[k];
+		}
+		a.window = on;
+		$form.advanced = a;
+	};
 
 	const changed = $derived(changedKeys($form.advanced).length);
 
@@ -73,9 +99,38 @@
 			<Alert.Description>{m.advanced_disclaimer()}</Alert.Description>
 		</Alert.Root>
 		{#each groups as g (g.help)}
+			{@const isWindow = g.help === m.advanced_window_help}
 			<fieldset class="space-y-3">
 				<p class="text-sm text-muted-foreground">{g.help()}</p>
-				<div class="grid grid-cols-2 items-start gap-3">
+				{#if isWindow}
+					<div class="space-y-1.5">
+						<div class="flex items-center gap-3">
+							<Switch
+								id="advanced-window"
+								checked={$form.advanced.window}
+								onCheckedChange={setWindow}
+								aria-describedby="advanced-window-help"
+							/>
+							<Label for="advanced-window" class="text-base">{m.adv_window()}</Label>
+							{#if !$form.advanced.window}
+								<Button
+									type="button"
+									variant="ghost"
+									size="icon-xs"
+									class="relative after:absolute after:-inset-2"
+									aria-label={m.field_reset({ label: m.adv_window() })}
+									onclick={() => setWindow(true)}
+								>
+									<RotateCcwIcon />
+								</Button>
+							{/if}
+						</div>
+						<p id="advanced-window-help" class="text-sm text-muted-foreground">
+							{m.advanced_window_switch_help()}
+						</p>
+					</div>
+				{/if}
+				<div class="grid grid-cols-2 items-start gap-3" hidden={isWindow && !$form.advanced.window}>
 					{#each g.fields as [key, label] (key)}
 						<Field
 							form={sf}
@@ -84,7 +139,7 @@
 							number
 							unit
 							decimals={2}
-							defaultValue={DEFAULT_ADVANCED[key as keyof typeof DEFAULT_ADVANCED]}
+							defaultValue={DEFAULT_ADVANCED[key as AdvancedNumberKey]}
 						/>
 					{/each}
 				</div>
