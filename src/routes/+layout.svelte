@@ -14,8 +14,12 @@
 </svelte:head>
 
 <ModeWatcher />
-<!-- Bottom right; on phones above the sticky download bar. -->
-<Toaster position="bottom-right" mobileOffset={{ bottom: '8.5rem' }} />
+<!-- Bottom left, above the footer, so it never covers the supports note under the actions; on phones above the sticky bar. -->
+<Toaster
+	position="bottom-left"
+	offset={{ bottom: '3.5rem', left: '1.5rem' }}
+	mobileOffset={{ bottom: '8.5rem' }}
+/>
 <Tooltip.Provider>
 	{@render children()}
 </Tooltip.Provider>

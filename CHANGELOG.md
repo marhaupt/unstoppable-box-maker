@@ -48,6 +48,7 @@
 - An invalid form no longer fades the readout to near-invisible or hides the reason in a hover tooltip: the readout keeps full contrast, the buttons are dashed instead of faded and the reason is readable on touch screens.
 - The three dialogs now share one title style and corner shape instead of three different ones.
 - Footer links are 40 px tall on phones.
+- The supports note under the download buttons is no longer hidden by the preset toast; messages now appear bottom left, above the footer.
 
 ### Internal
 

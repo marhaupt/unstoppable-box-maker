@@ -58,3 +58,40 @@ test('4K: the form column stays narrow, the preview fills the width, nothing ove
 	expect(overflow).toBeLessThanOrEqual(0);
 	expect(await docOverflow(page)).toBeLessThanOrEqual(0);
 });
+
+for (const [width, height] of [
+	[1024, 640],
+	[1280, 800]
+]) {
+	test(`the supports note stays fully visible above the footer, even under a toast (${width}x${height})`, async ({
+		page
+	}) => {
+		await page.setViewportSize({ width, height });
+		await page.goto('/', { waitUntil: 'networkidle' });
+		// Loading a preset shows a toast, which must not cover the note.
+		await page.getByRole('combobox', { name: 'Preset' }).click();
+		await page.getByRole('option', { name: 'Core + upgrades' }).first().click();
+		await expect(page.getByText('Loaded Core + upgrades')).toBeVisible();
+		const note = page.getByText('The bottom window roof needs supports.');
+		const box = (await note.boundingBox())!;
+		const footer = (await page.getByRole('contentinfo').boundingBox())!;
+		expect(box.x).toBeGreaterThanOrEqual(0);
+		expect(box.x + box.width).toBeLessThanOrEqual(width);
+		expect(box.y).toBeGreaterThanOrEqual(0);
+		expect(box.y + box.height).toBeLessThanOrEqual(footer.y);
+		// elementFromPoint ignores elements while the closing select still sets body pointer-events: none.
+		await expect(page.locator('body')).not.toHaveCSS('pointer-events', 'none');
+		const covered = await note.evaluate((el) => {
+			const r = el.getBoundingClientRect();
+			// Text lines hug the left; probe the start and end of the first and last line.
+			const points = [r.left + 4, r.right - 40].flatMap((x) =>
+				[r.top + 4, r.bottom - 4].map((y) => [x, y])
+			);
+			return points.some(([x, y]) => {
+				const top = document.elementFromPoint(x, y);
+				return !(top && el.contains(top));
+			});
+		});
+		expect(covered).toBe(false);
+	});
+}
