@@ -131,10 +131,18 @@
 		<BoxForm {sf} bind:highlight bind:advancedOpen />
 	</main>
 	<footer class="border-t">
-		<p
-			class="mx-auto w-full max-w-[1600px] px-4 py-4 text-sm text-muted-foreground sm:px-6 app:py-2"
+		<div
+			class="mx-auto flex w-full max-w-[1600px] flex-wrap items-center gap-x-4 gap-y-1 px-4 py-4 text-sm text-muted-foreground sm:px-6 app:py-2"
 		>
-			{m.footer_disclaimer()}
-		</p>
+			<p>{m.footer_disclaimer()}</p>
+			<a
+				href="https://github.com/marhaupt/unstoppable-inserts"
+				target="_blank"
+				rel="noopener"
+				class="underline underline-offset-4 hover:text-foreground"
+			>
+				{m.footer_source()}
+			</a>
+		</div>
 	</footer>
 </div>

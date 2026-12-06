@@ -54,3 +54,11 @@ test('page has a title and description', async ({ page }) => {
 		'Unstoppable Inserts'
 	);
 });
+
+test('footer links to the source on GitHub in a new tab', async ({ page }) => {
+	await page.goto('/');
+	const link = page.getByRole('link', { name: 'Source on GitHub' });
+	await expect(link).toHaveAttribute('href', 'https://github.com/marhaupt/unstoppable-inserts');
+	await expect(link).toHaveAttribute('target', '_blank');
+	await expect(link).toHaveAttribute('rel', /noopener/);
+});

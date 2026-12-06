@@ -23,7 +23,11 @@ Full description: [docs/SPEC.md](docs/SPEC.md).
 
 ## Run locally
 
+Source: <https://github.com/marhaupt/unstoppable-inserts>
+
 ```sh
+git clone https://github.com/marhaupt/unstoppable-inserts.git
+cd unstoppable-inserts
 pnpm install
 pnpm dev
 ```
