@@ -31,6 +31,8 @@
 		dataType: 'json',
 		validators: valibotClient(BoxSchema),
 		validationMethod: 'oninput',
+		// Whole-form validation runs on every change; never move focus to the first error.
+		autoFocusOnError: false,
 		resetForm: false,
 		taintedMessage: false
 	});

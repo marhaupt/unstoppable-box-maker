@@ -75,7 +75,7 @@
 		{#each groups as g (g.help)}
 			<fieldset class="space-y-3">
 				<p class="text-sm text-muted-foreground">{g.help()}</p>
-				<div class="grid grid-cols-2 gap-3">
+				<div class="grid grid-cols-2 items-start gap-3">
 					{#each g.fields as [key, label] (key)}
 						<Field
 							form={sf}
