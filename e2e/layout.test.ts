@@ -70,7 +70,7 @@ test('the footer version opens the release list and Escape returns focus to it',
 	const version = page.getByRole('contentinfo').getByRole('button', { name: /^v\d+\.\d+\.\d+$/ });
 	await version.click();
 	const dialog = page.getByRole('dialog');
-	await expect(dialog.getByRole('heading', { name: /^Version 0\.1 · / })).toBeVisible();
+	await expect(dialog.getByRole('heading', { name: /^Version 1\.0 · / })).toBeVisible();
 	await page.keyboard.press('Escape');
 	await expect(dialog).toBeHidden();
 	await expect(version).toBeFocused();

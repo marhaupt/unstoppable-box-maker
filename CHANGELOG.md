@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.0 — 2026-12-06
+
 ### Functional
 
 - Form to pick a preset, edit slots (add, remove, reorder, optional names) and advanced sizes, with the box size shown in mm and inches.
