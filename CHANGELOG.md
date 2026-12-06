@@ -14,6 +14,7 @@
 - Advanced shows a short warning, marks values that differ from the defaults with the default and a reset button, and counts them in its header.
 - The footer shows the version; click it for the features of each release.
 - Shared links show a preview image in social networks and chats.
+- The size readout estimates the PLA weight and filament length of a solid print.
 
 ### Fixed
 
@@ -28,4 +29,5 @@
 
 - Box geometry and STL export, checked against the Fusion reference models.
 - Box schema, shareable link format and game presets.
+- Security headers and a strict Content-Security-Policy, checked by an e2e test.
 - Scaffold the SvelteKit app, tooling, docs and shared box types.

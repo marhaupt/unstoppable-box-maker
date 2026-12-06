@@ -71,6 +71,8 @@
 	"adv_windowChamfer": "Window corner chamfer",
 	"size_label": "Size",
 	"size_inches": "{w} × {l} × {h} in",
+	"filament_estimate": "≈ {g} g PLA · {m} m of 1.75 mm filament",
+	"filament_note": "Solid model; your slicer's infill and walls change it.",
 	"size_inches_note": "Inches are for checking the fit only. Inputs are in mm.",
 	"width_warning": "Wider than {max} mm — check your printer bed.",
 	"supports_note": "The bottom window roof needs supports. Add them in your slicer.",

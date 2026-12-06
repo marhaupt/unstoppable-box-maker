@@ -23,3 +23,10 @@ test('preview builds, follows the form and survives invalid input', async ({ pag
 	await expect(preview.locator('canvas')).toBeVisible();
 	expect(errors).toEqual([]);
 });
+
+test('readout estimates filament from the mesh', async ({ page }) => {
+	await page.goto('/', { waitUntil: 'networkidle' });
+	await expect(page.getByTestId('filament')).toHaveText(
+		/≈ \d+ g PLA · \d+\.\d m of 1\.75 mm filament/
+	);
+});

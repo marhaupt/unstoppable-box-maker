@@ -2,10 +2,12 @@
 	import TriangleAlertIcon from '@lucide/svelte/icons/triangle-alert';
 	import { WIDTH_WARNING_MM } from '#lib/box/schema.js';
 	import { boxSize, formatInches, formatMm } from '#lib/box/format.js';
+	import { filamentEstimate } from '#lib/box/filament.js';
 	import type { Box } from '#lib/box/types.js';
 	import { m } from '#lib/paraglide/messages.js';
 
-	let { box, stale = false }: { box: Box; stale?: boolean } = $props();
+	let { box, volume, stale = false }: { box: Box; volume?: number; stale?: boolean } = $props();
+	const filament = $derived(volume === undefined ? null : filamentEstimate(volume));
 	const size = $derived(boxSize(box));
 	const text = $derived(size.map(formatMm).join(' × '));
 </script>
@@ -29,6 +31,12 @@
 			h: formatInches(size[2])
 		})}
 	</p>
+	{#if filament}
+		<p class="scoreboard-dim text-sm tabular-nums" data-testid="filament">
+			{m.filament_estimate({ g: Math.round(filament.grams), m: filament.meters.toFixed(1) })}
+		</p>
+		<p class="scoreboard-dim text-xs">{m.filament_note()}</p>
+	{/if}
 </div>
 {#if size[0] > WIDTH_WARNING_MM}
 	<p class="mt-2 flex items-start gap-2 text-sm text-warning" role="status">

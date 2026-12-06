@@ -78,6 +78,6 @@
 			</p>
 		{/if}
 	</div>
-	<Readout box={fallback} stale={!box} />
+	<Readout box={fallback} volume={built?.mesh.volume} stale={!box} />
 	<Actions {box} />
 </div>
