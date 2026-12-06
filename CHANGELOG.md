@@ -43,3 +43,4 @@
 - The dev server keeps working while builds, tests and checks run: messages are compiled to real files and `build/` is not watched.
 - The accessibility test no longer fails at random: dark-theme hint text on a highlighted slot row had too little contrast, and the scan only passed while the row colour was still fading in.
 - Scaffold the SvelteKit app, tooling, docs and shared box types.
+- The share image and README screenshot show the new name and header.
