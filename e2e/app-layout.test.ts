@@ -41,3 +41,20 @@ test('phone: the page scrolls normally and the download bar stays', async ({ pag
 	await expect(page.getByRole('contentinfo')).toBeInViewport();
 	await expect(page.getByRole('button', { name: 'Download STL' })).toBeInViewport();
 });
+
+test('4K: the form column stays narrow, the preview fills the width, nothing overflows', async ({
+	page
+}) => {
+	await page.setViewportSize({ width: 3840, height: 2160 });
+	await page.goto('/', { waitUntil: 'networkidle' });
+	await expect(page.getByTestId('preview')).toHaveAttribute('data-ready', 'true');
+	const form = await page.locator('form').boundingBox();
+	const canvas = await page.getByTestId('preview').locator('canvas').boundingBox();
+	expect(form!.width).toBeLessThanOrEqual(600);
+	expect(canvas!.width).toBeGreaterThan(2000);
+	const overflow = await page.evaluate(
+		() => document.documentElement.scrollWidth - document.documentElement.clientWidth
+	);
+	expect(overflow).toBeLessThanOrEqual(0);
+	expect(await docOverflow(page)).toBeLessThanOrEqual(0);
+});

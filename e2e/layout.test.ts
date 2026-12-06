@@ -107,7 +107,7 @@ for (const width of [1280, 390]) {
 	}
 }
 
-test('the How to use sheet opens, traps focus, closes on Escape and returns focus', async ({
+test('the How to use dialog opens, traps focus, closes on Escape and returns focus', async ({
 	page
 }) => {
 	await page.goto('/', { waitUntil: 'networkidle' });

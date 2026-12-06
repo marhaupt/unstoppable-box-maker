@@ -148,6 +148,17 @@
 		/* Keeps a focused field clear of the sticky phone bar. */
 		scroll-padding-bottom: 6rem;
 	}
+	/* Text steps up on 2K and 4K monitors at 100 % scaling. */
+	@media (min-width: 2560px) {
+		html {
+			font-size: 112.5%;
+		}
+	}
+	@media (min-width: 3840px) {
+		html {
+			font-size: 125%;
+		}
+	}
 	/* The app frame never scrolls, not even to reveal a focused control. */
 	@variant app {
 		html {

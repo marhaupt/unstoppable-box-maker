@@ -10,7 +10,7 @@
 	import { superForm } from 'sveltekit-superforms';
 	import { valibotClient } from 'sveltekit-superforms/adapters/valibot';
 	import BoxForm from '#lib/components/box/BoxForm.svelte';
-	import GuideSheet from '#lib/components/box/GuideSheet.svelte';
+	import GuideDialog from '#lib/components/box/GuideDialog.svelte';
 	import RelatedDialog from '#lib/components/box/RelatedDialog.svelte';
 	import VersionDialog from '#lib/components/box/VersionDialog.svelte';
 	import PreviewPanel from '#lib/components/box/PreviewPanel.svelte';
@@ -106,7 +106,7 @@
 <div class="flex min-h-svh flex-col app:h-dvh app:overflow-hidden noapp:pb-24">
 	<header class="masthead border-t-4 border-b border-t-primary border-b-primary/40">
 		<div
-			class="mx-auto flex h-14 w-full max-w-[1600px] items-center justify-between gap-4 px-4 sm:h-16 sm:px-6"
+			class="flex h-14 w-full items-center justify-between gap-4 px-4 min-[1920px]:px-10 sm:h-16 sm:px-6"
 		>
 			<h1
 				class="flex min-w-0 items-center gap-2 text-xl leading-none font-bold tracking-wider sm:gap-2.5 sm:text-4xl"
@@ -118,7 +118,7 @@
 				{m.app_title()}
 			</h1>
 			<div class="flex shrink-0 items-center gap-2">
-				<GuideSheet />
+				<GuideDialog />
 				<RelatedDialog />
 				<Button
 					onclick={toggleMode}
@@ -134,7 +134,7 @@
 		</div>
 	</header>
 	<main
-		class="mx-auto grid w-full max-w-[1600px] flex-1 gap-6 px-4 pt-4 pb-6 sm:px-6 app:min-h-0 app:grid-cols-[minmax(26rem,30rem)_minmax(0,1fr)] app:grid-rows-[minmax(0,1fr)] app:gap-8 app:pt-6 app:pb-4"
+		class="grid w-full flex-1 gap-6 px-4 pt-4 pb-6 min-[1920px]:px-10 sm:px-6 app:min-h-0 app:grid-cols-[clamp(360px,26vw,560px)_minmax(0,1fr)] app:grid-rows-[minmax(0,1fr)] app:gap-8 app:pt-6 app:pb-4"
 	>
 		<aside class="app:order-last app:min-h-0">
 			<PreviewPanel {box} fallback={lastBox} {highlight} />
@@ -143,7 +143,7 @@
 	</main>
 	<footer class="border-t">
 		<div
-			class="mx-auto flex w-full max-w-[1600px] flex-wrap items-center gap-x-4 gap-y-1 px-4 py-4 text-sm text-muted-foreground sm:px-6 app:py-2"
+			class="flex w-full flex-wrap items-center gap-x-4 gap-y-1 px-4 py-4 text-sm text-muted-foreground min-[1920px]:px-10 sm:px-6 app:py-2"
 		>
 			<p>{m.footer_disclaimer()}</p>
 			<a

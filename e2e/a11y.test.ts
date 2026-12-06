@@ -37,7 +37,7 @@ for (const scheme of ['light', 'dark'] as const) {
 				await scan(page);
 			});
 
-			test('how to use sheet open', async ({ page }) => {
+			test('how to use dialog open', async ({ page }) => {
 				await page.getByRole('button', { name: 'How to use' }).click();
 				await expect(page.getByRole('dialog')).toBeVisible();
 				await scan(page);
