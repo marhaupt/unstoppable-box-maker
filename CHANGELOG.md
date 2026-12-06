@@ -47,6 +47,7 @@
 - Phones show the preview shorter so the Preset field appears on the first screen; the loading text is no longer all caps.
 - An invalid form no longer fades the readout to near-invisible or hides the reason in a hover tooltip: the readout keeps full contrast, the buttons are dashed instead of faded and the reason is readable on touch screens.
 - The three dialogs now share one title style and corner shape instead of three different ones.
+- Footer links are 40 px tall on phones.
 
 ### Internal
 

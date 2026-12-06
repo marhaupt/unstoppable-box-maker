@@ -174,7 +174,7 @@
 				href="https://github.com/marhaupt/unstoppable-box-maker"
 				target="_blank"
 				rel="noopener"
-				class="underline underline-offset-4 hover:text-foreground"
+				class="underline underline-offset-4 hover:text-foreground noapp:inline-flex noapp:min-h-10 noapp:items-center"
 			>
 				{m.footer_source()}
 			</a>

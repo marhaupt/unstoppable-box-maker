@@ -6,7 +6,7 @@
 
 <Dialog.Root>
 	<Dialog.Trigger
-		class="underline underline-offset-4 hover:text-foreground"
+		class="underline underline-offset-4 hover:text-foreground noapp:inline-flex noapp:min-h-10 noapp:items-center"
 		title={m.whatsnew_open()}
 	>
 		v{__APP_VERSION__}
