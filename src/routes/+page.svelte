@@ -5,6 +5,7 @@
 	import { toast } from 'svelte-sonner';
 	import * as v from 'valibot';
 	import MoonIcon from '@lucide/svelte/icons/moon';
+	import ExternalLinkIcon from '@lucide/svelte/icons/external-link';
 	import PackageIcon from '@lucide/svelte/icons/package-open';
 	import SunIcon from '@lucide/svelte/icons/sun';
 	import { superForm } from 'sveltekit-superforms';
@@ -167,18 +168,20 @@
 	</main>
 	<footer class="border-t">
 		<div
-			class="flex w-full flex-wrap items-center gap-x-4 gap-y-1 px-4 py-4 text-sm text-muted-foreground min-[1920px]:px-10 sm:px-6 app:py-2"
+			class="flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-4 text-sm text-muted-foreground min-[1920px]:px-10 sm:px-6 app:py-2"
 		>
 			<p>{m.footer_disclaimer()}</p>
-			<a
-				href="https://github.com/marhaupt/unstoppable-box-maker"
-				target="_blank"
-				rel="noopener"
-				class="underline underline-offset-4 hover:text-foreground noapp:inline-flex noapp:min-h-10 noapp:items-center"
-			>
-				{m.footer_source()}
-			</a>
-			<VersionDialog />
+			<div class="ml-auto flex items-center gap-x-4">
+				<a
+					href="https://github.com/marhaupt/unstoppable-box-maker"
+					target="_blank"
+					rel="noopener"
+					class="inline-flex items-center gap-1.5 underline underline-offset-4 hover:text-foreground noapp:min-h-10"
+				>
+					{m.footer_source()}<ExternalLinkIcon class="size-3.5" aria-hidden="true" />
+				</a>
+				<VersionDialog />
+			</div>
 		</div>
 	</footer>
 </div>

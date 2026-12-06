@@ -18,6 +18,7 @@
 - A How to use button in the header opens a short step-by-step guide.
 - An Inserts button in the header lists related full inserts, with a link to the Tyrant's End insert on MakerWorld.
 - The size readout estimates the PLA weight and filament length of a solid print.
+- The footer links sit at the right edge and the GitHub link shows an external-link icon.
 - A Bottom cut-out switch in Advanced turns it off for a closed floor; the supports note then disappears.
 - The 3D preview labels every slot with its number and name in a column beside the box, joined to the slot by a thin line and never overlapping; a button next to Reset view hides the labels.
 - The layout uses the full width of wide screens (1080p up to 4K): a form column of sensible width, the preview filling the rest, readout and download side by side, and larger text on 2K and 4K.
