@@ -1,0 +1,39 @@
+name: Preset request
+description: Ask for a game, expansion or box to be added as a preset
+title: 'Preset: '
+labels: [preset]
+body:
+  - type: input
+    id: game
+    attributes:
+      label: Game
+      placeholder: 'Dungeon Crawler Carl: Unstoppable'
+    validations:
+      required: true
+  - type: input
+    id: expansion
+    attributes:
+      label: Expansion
+      description: Leave empty for the base game.
+  - type: input
+    id: box
+    attributes:
+      label: Box name
+      placeholder: Core + upgrades
+    validations:
+      required: true
+  - type: textarea
+    id: slots
+    attributes:
+      label: Slots
+      description: One per line, name and depth in mm measured with a caliper, one decimal.
+      placeholder: |
+        Character 1: 5.5
+        Starting 1: 8.5
+    validations:
+      required: true
+  - type: textarea
+    id: photo
+    attributes:
+      label: Photo
+      description: Optional. Drag an image of the cards or your measurement here.

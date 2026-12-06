@@ -32,6 +32,15 @@ pnpm install
 pnpm dev
 ```
 
+## Add a game or preset
+
+1. Append one object to `GAMES` in `src/lib/presets/presets.ts` (see the comment at the top of the file).
+2. Measure each stack of cards with a caliper, in mm with one decimal. Depths are the stack thickness, so
+   measure the cards sleeved if you play sleeved.
+3. Run `pnpm test:unit`; it validates every preset against the box schema.
+4. Open a pull request. No code skills? Open a [preset request](../../issues/new?template=preset-request.yml)
+   instead.
+
 ## Tests
 
 ```sh
