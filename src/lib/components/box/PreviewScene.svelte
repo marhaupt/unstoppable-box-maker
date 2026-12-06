@@ -1,9 +1,16 @@
 <script lang="ts">
-	import { BufferAttribute, BufferGeometry, Color, EdgesGeometry, PerspectiveCamera } from 'three';
+	import {
+		BufferAttribute,
+		BufferGeometry,
+		Color,
+		EdgesGeometry,
+		PerspectiveCamera,
+		Vector3
+	} from 'three';
 	import ResetIcon from '@lucide/svelte/icons/rotate-ccw';
 	import TagsIcon from '@lucide/svelte/icons/tags';
 	import { Canvas, T } from '@threlte/core';
-	import { HTML, OrbitControls } from '@threlte/extras';
+	import { OrbitControls } from '@threlte/extras';
 	import type { OrbitControls as OrbitControlsType } from 'three/examples/jsm/controls/OrbitControls.js';
 	import { mode } from 'mode-watcher';
 	import type { BoxMesh } from '#lib/geometry/box.js';
@@ -43,37 +50,57 @@
 		};
 	});
 
-	// Label per slot above its opening, on the rim of the end that faces the default camera. Narrow slots show only the number, and neighbours
-	// alternate in height so labels do not sit on top of each other.
+	// Slot labels are a screen-space callout column left of the box: each label sits as close to the
+	// projected rim of its opening as the 22 px row height allows, with a leader line to it. Rows never
+	// overlap, whatever the slot widths or the camera.
 	let labels = $state(true);
-	const NAME_MIN_MM = 20;
-	const slotLabels = $derived.by(() => {
+	let W = $state(0);
+	let H = $state(0);
+	const ROW = 22;
+	const NAME_MAX = 18;
+	// Left strip kept free of the box (the camera view is shifted right) for the label column.
+	const gutter = $derived(Math.min(130, W * 0.35));
+	let anchors = $state<{ x: number; y: number }[]>([]);
+	const project = () => {
+		if (!camera || !W) return;
+		camera.updateMatrixWorld();
 		let x = a.wall;
-		return box.slots.map((s, i) => {
-			const label = {
-				i,
-				x: x + s.depth / 2,
-				z: a.height + 4 + (i % 2) * 18,
-				text: s.name && s.depth >= NAME_MIN_MM ? `${i + 1} ${truncate(s.name)}` : `${i + 1}`
-			};
+		anchors = box.slots.map((s) => {
+			const v = new Vector3(x + s.depth / 2 - width / 2, -a.length / 2, a.height).project(camera!);
 			x += s.depth + a.wall;
-			return label;
+			return { x: ((v.x + 1) / 2) * W, y: ((1 - v.y) / 2) * H };
 		});
+	};
+	const callouts = $derived.by(() => {
+		const gap = Math.min(ROW, (H - 8) / (anchors.length || 1));
+		const order = anchors.map((p, i) => ({ i, p })).sort((u, v) => u.p.y - v.p.y);
+		const ys = order.map(({ p }) => Math.min(Math.max(p.y, gap / 2), H - gap / 2));
+		for (let k = 1; k < ys.length; k++) ys[k] = Math.max(ys[k], ys[k - 1] + gap);
+		for (let k = ys.length - 1; k >= 0; k--)
+			ys[k] = Math.min(ys[k], k === ys.length - 1 ? H - gap / 2 : ys[k + 1] - gap);
+		const col = Math.max(60, Math.min(...anchors.map((p) => p.x)) - 14);
+		return {
+			col,
+			items: order.map(({ i, p }, k) => {
+				const name = box.slots[i]?.name ?? ''; // anchors lag the slots by one effect run
+				const short = name.length > NAME_MAX ? `${name.slice(0, NAME_MAX)}…` : name;
+				return { i, p, y: ys[k], text: short ? `${i + 1} ${short}` : `${i + 1}` };
+			})
+		};
 	});
-	// Thin leader lines from each label down to the rim of its opening.
-	const leaders = $derived.by(() => {
-		const g = new BufferGeometry();
-		g.setAttribute(
-			'position',
-			new BufferAttribute(
-				new Float32Array(slotLabels.flatMap((l) => [l.x, 0, a.height, l.x, 0, l.z])),
-				3
-			)
-		);
-		return g;
+	$effect(() => {
+		void [W, H, camera, box.slots, a.wall, a.height, a.length, width];
+		project();
 	});
-	$effect(() => () => leaders.dispose());
-	const truncate = (n: string) => (n.length > 16 ? `${n.slice(0, 16)}…` : n);
+	$effect(() => {
+		const c = controls;
+		c?.addEventListener('change', project);
+		return () => c?.removeEventListener('change', project);
+	});
+	$effect(() => {
+		if (!camera || !W) return;
+		camera.setViewOffset(W, H, -gutter / 2, 0, W, H);
+	});
 
 	// Colours come from the CSS theme tokens and are re-read when the theme switches.
 	let colors = $state({
@@ -107,13 +134,13 @@
 	let controls = $state<OrbitControlsType>();
 	let fitted = 0;
 	const fit = () => {
-		if (!camera || !controls) return;
+		if (!camera || !controls || !W) return;
 		fitted = size;
 		// A narrow panel (phone) has a small horizontal field of view: back off to keep it in.
 		const dist =
 			(Math.hypot(width, a.length, a.height) / 2 / Math.sin((camera.fov * Math.PI) / 360)) *
 			1.05 *
-			Math.max(1, 1 / camera.aspect);
+			Math.max(1, H / (W - gutter));
 		const dir = [1, -0.55, 1.15];
 		const k = dist / Math.hypot(...dir);
 		camera.position.set(dir[0] * k, dir[1] * k, dir[2] * k + a.height / 2);
@@ -121,7 +148,7 @@
 		controls.update();
 	};
 	$effect(() => {
-		if (!camera || !controls) return;
+		if (!camera || !controls || !W) return;
 		const ratio = size / (fitted || size);
 		if (fitted && ratio < 1.3 && ratio > 1 / 1.3) return;
 		fit();
@@ -166,29 +193,40 @@
 				<T.MeshBasicMaterial color={colors.hi} transparent opacity={0.4} depthTest={false} />
 			</T.Mesh>
 		{/if}
-		{#if labels}
-			<T.LineSegments geometry={leaders}>
-				<T.LineBasicMaterial color={colors.edge} />
-			</T.LineSegments>
-			{#each slotLabels as l (l.i)}
-				<T.Group position={[l.x, 0, l.z]}>
-					<HTML center pointerEvents="none">
-						<span
-							class="border px-1.5 py-0.5 text-xs font-medium whitespace-nowrap tabular-nums {l.i ===
-							highlight
-								? 'border-primary bg-primary text-primary-foreground'
-								: 'bg-card/90 text-foreground'}"
-							data-testid="slot-label"
-							data-slot={l.i}
-						>
-							{l.text}
-						</span>
-					</HTML>
-				</T.Group>
-			{/each}
-		{/if}
 	</T.Group>
 </Canvas>
+<div
+	class="pointer-events-none absolute inset-0 overflow-hidden"
+	bind:clientWidth={W}
+	bind:clientHeight={H}
+>
+	{#if labels}
+		<svg class="absolute inset-0 size-full" aria-hidden="true">
+			{#each callouts.items as l (l.i)}
+				<line
+					x1={callouts.col}
+					y1={l.y}
+					x2={l.p.x}
+					y2={l.p.y}
+					class={l.i === highlight ? 'stroke-primary' : 'stroke-foreground/50'}
+				/>
+			{/each}
+		</svg>
+		{#each callouts.items as l (l.i)}
+			<span
+				class="absolute -translate-y-1/2 truncate border px-1.5 py-0.5 text-xs leading-4 font-medium whitespace-nowrap tabular-nums {l.i ===
+				highlight
+					? 'border-primary bg-primary text-primary-foreground'
+					: 'bg-card/90 text-foreground'}"
+				style="right: {W - callouts.col}px; top: {l.y}px; max-width: {callouts.col - 4}px"
+				data-testid="slot-label"
+				data-slot={l.i}
+			>
+				{l.text}
+			</span>
+		{/each}
+	{/if}
+</div>
 <button
 	type="button"
 	class="absolute top-2 right-2 inline-flex size-8 items-center justify-center border bg-card/90 text-foreground hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"

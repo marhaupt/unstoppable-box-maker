@@ -52,3 +52,47 @@ test('slot labels show number and name as text and can be hidden', async ({ page
 	await toggle.click();
 	await expect(labels).toHaveCount(2);
 });
+
+for (const [width, height] of [
+	[1440, 900],
+	[390, 844]
+]) {
+	test(`slot labels of Core + upgrades never overlap (${width}px)`, async ({ page }) => {
+		await page.setViewportSize({ width, height });
+		await page.goto('/', { waitUntil: 'networkidle' });
+		await page.getByRole('combobox', { name: 'Preset' }).click();
+		await page.getByRole('option', { name: 'Core + upgrades' }).first().click();
+		const preview = page.getByTestId('preview');
+		const labels = preview.getByTestId('slot-label');
+		await expect(labels).toHaveCount(9);
+		await expect(labels.nth(8)).toHaveText('9 Stairs');
+		await expect(labels.nth(7)).toHaveText(/^8 Addition/);
+
+		// Camera and label layout settle over a few frames; poll until the overlap is zero.
+		await expect
+			.poll(async () => {
+				const boxes = await labels.evaluateAll((els) =>
+					els.map((e) => {
+						const r = e.getBoundingClientRect();
+						return { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+					})
+				);
+				const frame = await preview.evaluate((e) => {
+					const r = e.getBoundingClientRect();
+					return { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+				});
+				let area = 0;
+				for (const [i, p] of boxes.entries()) {
+					if (p.left < frame.left || p.right > frame.right) area += 1;
+					if (p.top < frame.top || p.bottom > frame.bottom) area += 1;
+					for (const q of boxes.slice(i + 1)) {
+						const w = Math.min(p.right, q.right) - Math.max(p.left, q.left);
+						const h = Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top);
+						if (w > 0 && h > 0) area += w * h;
+					}
+				}
+				return area;
+			})
+			.toBe(0);
+	});
+}

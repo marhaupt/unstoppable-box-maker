@@ -15,7 +15,7 @@
 - The footer shows the version; click it for the features of each release.
 - Shared links show a preview image in social networks and chats.
 - The size readout estimates the PLA weight and filament length of a solid print.
-- The 3D preview labels each slot at the box rim with its number and name; a button next to Reset view hides the labels.
+- The 3D preview labels every slot with its number and name in a column beside the box, joined to the slot by a thin line and never overlapping; a button next to Reset view hides the labels.
 
 ### Fixed
 
