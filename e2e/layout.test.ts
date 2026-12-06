@@ -139,7 +139,7 @@ test('the Inserts dialog links to MakerWorld and marks the work in progress', as
 	await expect(dialog.getByRole('link')).toHaveCount(1);
 });
 
-for (const width of [360, 390]) {
+for (const width of [360, 390, 768]) {
 	test(`phone header keeps the wordmark on one line with labelled links (${width}px)`, async ({
 		page
 	}) => {
