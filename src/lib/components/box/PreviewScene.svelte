@@ -1,8 +1,9 @@
 <script lang="ts">
 	import { BufferAttribute, BufferGeometry, Color, EdgesGeometry, PerspectiveCamera } from 'three';
 	import ResetIcon from '@lucide/svelte/icons/rotate-ccw';
+	import TagsIcon from '@lucide/svelte/icons/tags';
 	import { Canvas, T } from '@threlte/core';
-	import { OrbitControls } from '@threlte/extras';
+	import { HTML, OrbitControls } from '@threlte/extras';
 	import type { OrbitControls as OrbitControlsType } from 'three/examples/jsm/controls/OrbitControls.js';
 	import { mode } from 'mode-watcher';
 	import type { BoxMesh } from '#lib/geometry/box.js';
@@ -41,6 +42,25 @@
 			args: [s.depth, a.length - 2 * a.wall, a.height - a.floor] as [number, number, number]
 		};
 	});
+
+	// Label per slot above its opening. Narrow slots show only the number, and neighbours
+	// alternate in height so labels do not sit on top of each other.
+	let labels = $state(true);
+	const NAME_MIN_MM = 20;
+	const slotLabels = $derived.by(() => {
+		let x = a.wall;
+		return box.slots.map((s, i) => {
+			const label = {
+				i,
+				x: x + s.depth / 2,
+				z: a.height + 6 + (i % 2) * 9,
+				text: s.name && s.depth >= NAME_MIN_MM ? `${i + 1} ${truncate(s.name)}` : `${i + 1}`
+			};
+			x += s.depth + a.wall;
+			return label;
+		});
+	});
+	const truncate = (n: string) => (n.length > 16 ? `${n.slice(0, 16)}…` : n);
 
 	// Colours come from the CSS theme tokens and are re-read when the theme switches.
 	let colors = $state({
@@ -133,6 +153,24 @@
 				<T.MeshBasicMaterial color={colors.hi} transparent opacity={0.4} depthTest={false} />
 			</T.Mesh>
 		{/if}
+		{#if labels}
+			{#each slotLabels as l (l.i)}
+				<T.Group position={[l.x, a.length / 2, l.z]}>
+					<HTML center pointerEvents="none">
+						<span
+							class="border px-1.5 py-0.5 text-xs font-medium whitespace-nowrap tabular-nums {l.i ===
+							highlight
+								? 'border-primary bg-primary text-primary-foreground'
+								: 'bg-card/90 text-foreground'}"
+							data-testid="slot-label"
+							data-slot={l.i}
+						>
+							{l.text}
+						</span>
+					</HTML>
+				</T.Group>
+			{/each}
+		{/if}
 	</T.Group>
 </Canvas>
 <button
@@ -143,4 +181,14 @@
 	onclick={fit}
 >
 	<ResetIcon class="size-4" aria-hidden="true" />
+</button>
+<button
+	type="button"
+	class="absolute top-2 right-12 inline-flex size-8 items-center justify-center border bg-card/90 text-foreground hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none aria-pressed:border-primary aria-pressed:text-primary"
+	aria-label={m.preview_labels()}
+	title={m.preview_labels()}
+	aria-pressed={labels}
+	onclick={() => (labels = !labels)}
+>
+	<TagsIcon class="size-4" aria-hidden="true" />
 </button>

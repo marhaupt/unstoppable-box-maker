@@ -30,3 +30,25 @@ test('readout estimates filament from the mesh', async ({ page }) => {
 		/≈ \d+ g PLA · \d+\.\d m of 1\.75 mm filament/
 	);
 });
+
+test('slot labels show number and name as text and can be hidden', async ({ page }) => {
+	await page.goto('/', { waitUntil: 'networkidle' });
+	const preview = page.getByTestId('preview');
+	const labels = preview.getByTestId('slot-label');
+	await expect(preview).toHaveAttribute('data-ready', 'true');
+	await expect(labels).toHaveCount(2);
+	await expect(labels.nth(0)).toHaveText(/^1/);
+	await expect(labels.nth(1)).toHaveText(/^2/);
+
+	await page.getByLabel('Depth of slot 1 in mm').fill('30');
+	const name = '<b>x</b>';
+	await page.getByLabel('Name of slot 1', { exact: true }).fill(name);
+	await expect(labels.nth(0)).toHaveText(`1 ${name}`);
+	await expect(labels.nth(0).locator('b')).toHaveCount(0);
+
+	const toggle = preview.getByRole('button', { name: 'Slot labels' });
+	await toggle.click();
+	await expect(labels).toHaveCount(0);
+	await toggle.click();
+	await expect(labels).toHaveCount(2);
+});

@@ -86,6 +86,7 @@
 	"preview_loading": "Loading 3D preview…",
 	"preview_label": "3D preview of the box. Drag to rotate, scroll to zoom.",
 	"preview_reset": "Reset view",
+	"preview_labels": "Slot labels",
 	"preview_error": "The preview could not be built.",
 	"preview_retry": "Try again"
 }
