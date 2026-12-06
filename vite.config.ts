@@ -5,7 +5,7 @@ import pkg from './package.json' with { type: 'json' };
 import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
 	// package.json is the single source of truth for the version shown in the footer.
 	define: { __APP_VERSION__: JSON.stringify(pkg.version) },
 	plugins: [
@@ -28,7 +28,12 @@ export default defineConfig({
 					'script-src': [
 						'self',
 						'wasm-unsafe-eval',
-						'sha256-Cr3r+iKjDTUxJaxM3r/Iq0ow6clOB9AqoT6j0wMFMIM='
+						'sha256-Cr3r+iKjDTUxJaxM3r/Iq0ow6clOB9AqoT6j0wMFMIM=',
+						// Dev serves an unminified copy of that script; blocked, the dark class arrived only
+						// after hydration and every dev reload flashed light.
+						...(command === 'serve'
+							? (['sha256-94WxU203ItVdYeuHa4UBPQzWANAxvaHV/BgTnRrE/14='] as const)
+							: [])
 					],
 					'style-src': ['self', 'sha256-OWM7eqRFZQb+Ir51EYZz6GAUUG4Oy2fNwCWX0peasbE='],
 					'style-src-attr': ['unsafe-inline'],
@@ -68,4 +73,4 @@ export default defineConfig({
 			}
 		]
 	}
-});
+}));

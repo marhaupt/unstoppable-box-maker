@@ -49,6 +49,7 @@
 - The three dialogs now share one title style and corner shape instead of three different ones.
 - Footer links are 40 px tall on phones.
 - The supports note under the download buttons is no longer hidden by the preset toast; messages now appear bottom left, above the footer.
+- A reload in dark mode no longer flashes light while developing, and the browser knows the page supports both themes before its styles load.
 
 ### Internal
 
