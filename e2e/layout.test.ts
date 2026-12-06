@@ -75,3 +75,34 @@ test('the footer version opens the release list and Escape returns focus to it',
 	await expect(dialog).toBeHidden();
 	await expect(version).toBeFocused();
 });
+
+for (const width of [1280, 390]) {
+	for (const scheme of ['light', 'dark'] as const) {
+		test(`slot row items share the input centre line (${width}px, ${scheme})`, async ({ page }) => {
+			await page.emulateMedia({ colorScheme: scheme });
+			await page.setViewportSize({ width, height: 844 });
+			await page.goto('/', { waitUntil: 'networkidle' });
+			// An error under the depth field must not move the other items off the input line.
+			const row = page.locator('ol > li').first();
+			await page.getByLabel('Depth of slot 1 in mm').fill('0.1');
+			await expect(row.getByText('Value is out of the allowed range.')).toBeVisible();
+			const m = await row.evaluate((li) => {
+				const box = (el: Element) => {
+					const r = el.getBoundingClientRect();
+					return { c: r.top + r.height / 2, h: r.height };
+				};
+				return {
+					badge: box(li.querySelector('span')!),
+					name: box(li.querySelector('input[name$="name"]')!),
+					depth: box(li.querySelector('[data-slot-depth]')!),
+					buttons: [...li.querySelectorAll('button')].map(box)
+				};
+			});
+			console.log(width, scheme, JSON.stringify(m));
+			expect(m.badge.h).toBeCloseTo(m.name.h, 1);
+			for (const item of [m.badge, m.depth, ...m.buttons]) {
+				expect(Math.abs(item.c - m.name.c)).toBeLessThanOrEqual(0.5);
+			}
+		});
+	}
+}
