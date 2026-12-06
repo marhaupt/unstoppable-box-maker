@@ -77,6 +77,7 @@ test('slot labels show number and name as text and can be hidden', async ({ page
 
 for (const [width, height] of [
 	[1440, 900],
+	[3840, 2160],
 	[390, 844]
 ]) {
 	test(`slot labels of Core + upgrades never overlap (${width}px)`, async ({ page }) => {

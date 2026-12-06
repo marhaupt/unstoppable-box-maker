@@ -31,6 +31,7 @@
 - Boxes without a finger cut-out or bottom window, and windows as tall as the box, now build or are rejected consistently.
 - Boxes at exact size limits and names with joined emoji are no longer rejected.
 - Downloads no longer get lost in some browsers, the phone footer is no longer hidden under the download bar, Copy link is disabled while the input is invalid, the preview always matches the size readout, a failed preview load shows a retry, and an unreadable link is kept until you edit.
+- The 3D slot labels now scale with the rest of the page on 2K and 4K screens.
 
 ### Internal
 

@@ -56,10 +56,14 @@
 	let labels = $state(true);
 	let W = $state(0);
 	let H = $state(0);
-	const ROW = 22;
+	// Pixel sizes below are for a 16 px root; u follows the root font size (steps up on 2K and 4K).
+	const u = $derived(
+		(void W, parseFloat(getComputedStyle(document.documentElement).fontSize) / 16)
+	);
+	const ROW = $derived(22 * u);
 	const NAME_MAX = 18;
 	// Left strip kept free of the box (the camera view is shifted right) for the label column.
-	const gutter = $derived(Math.min(130, W * 0.35));
+	const gutter = $derived(Math.min(130 * u, W * 0.35));
 	let anchors = $state<{ x: number; y: number }[]>([]);
 	const project = () => {
 		if (!camera || !W) return;
@@ -78,7 +82,7 @@
 		for (let k = 1; k < ys.length; k++) ys[k] = Math.max(ys[k], ys[k - 1] + gap);
 		for (let k = ys.length - 1; k >= 0; k--)
 			ys[k] = Math.min(ys[k], k === ys.length - 1 ? H - gap / 2 : ys[k + 1] - gap);
-		const col = Math.max(60, Math.min(...anchors.map((p) => p.x)) - 14);
+		const col = Math.max(60 * u, Math.min(...anchors.map((p) => p.x)) - 14 * u);
 		return {
 			col,
 			items: order.map(({ i, p }, k) => {
@@ -218,7 +222,7 @@
 				highlight
 					? 'border-primary bg-primary text-primary-foreground'
 					: 'bg-card/90 text-foreground'}"
-				style="right: {W - callouts.col}px; top: {l.y}px; max-width: {callouts.col - 4}px"
+				style="right: {W - callouts.col}px; top: {l.y}px; max-width: {callouts.col - 4 * u}px"
 				data-testid="slot-label"
 				data-slot={l.i}
 			>
