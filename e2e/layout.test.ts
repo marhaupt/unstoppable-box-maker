@@ -138,3 +138,33 @@ test('the Inserts dialog links to MakerWorld and marks the work in progress', as
 	await expect(dialog.getByText('Work in progress')).toBeVisible();
 	await expect(dialog.getByRole('link')).toHaveCount(1);
 });
+
+for (const width of [360, 390]) {
+	test(`phone header keeps the wordmark on one line with labelled links (${width}px)`, async ({
+		page
+	}) => {
+		await page.setViewportSize({ width, height: 800 });
+		await page.goto('/', { waitUntil: 'networkidle' });
+		const header = page.locator('header');
+		const h1 = header.getByRole('heading', { level: 1 });
+		const { h, lineHeight } = await h1.evaluate((e) => ({
+			h: e.getBoundingClientRect().height,
+			lineHeight:
+				parseFloat(getComputedStyle(e).lineHeight) || parseFloat(getComputedStyle(e).fontSize)
+		}));
+		expect(h).toBeLessThanOrEqual(lineHeight + 14); // one line (the logo is taller than the text)
+		expect(await h1.evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);
+		const overflow = await header.evaluate((e) => e.scrollWidth - e.clientWidth);
+		expect(overflow).toBeLessThanOrEqual(0);
+		for (const name of ['How to use', 'Inserts']) {
+			const b = header.getByRole('button', { name });
+			await expect(b).toBeVisible();
+			await expect(b).toContainText(name);
+			expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(40);
+		}
+		// The links sit on a second row below the wordmark.
+		const row2 = (await header.getByRole('button', { name: 'Inserts' }).boundingBox())!.y;
+		const row1 = (await h1.boundingBox())!;
+		expect(row2).toBeGreaterThanOrEqual(row1.y + row1.height);
+	});
+}

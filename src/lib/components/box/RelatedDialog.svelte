@@ -14,7 +14,7 @@
 	<Dialog.Trigger>
 		{#snippet child({ props })}
 			<Button {...props} variant="outline" class={headerButton}>
-				<BoxesIcon aria-hidden="true" /><span class="max-sm:sr-only">{m.related_open()}</span>
+				<BoxesIcon aria-hidden="true" /><span>{m.related_open()}</span>
 			</Button>
 		{/snippet}
 	</Dialog.Trigger>

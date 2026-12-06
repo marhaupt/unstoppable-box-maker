@@ -106,10 +106,10 @@
 <div class="flex min-h-svh flex-col app:h-dvh app:overflow-hidden noapp:pb-24">
 	<header class="masthead border-t-4 border-b border-t-primary border-b-primary/40">
 		<div
-			class="flex h-14 w-full items-center justify-between gap-4 px-4 min-[1920px]:px-10 sm:h-16 sm:px-6"
+			class="flex w-full flex-wrap items-center gap-2 px-4 py-2 min-[1920px]:px-10 sm:h-16 sm:flex-nowrap sm:px-6 sm:py-0"
 		>
 			<h1
-				class="flex min-w-0 items-center gap-2 text-xl leading-none font-bold tracking-wider sm:gap-2.5 sm:text-4xl"
+				class="order-1 mr-auto flex min-w-0 items-center gap-2 text-xl leading-none font-bold tracking-wider sm:order-none sm:gap-2.5 sm:text-4xl"
 			>
 				<PackageIcon
 					class="size-8 shrink-0 bg-primary p-1 text-primary-foreground sm:size-9"
@@ -117,20 +117,20 @@
 				/>
 				{m.app_title()}
 			</h1>
-			<div class="flex shrink-0 items-center gap-2">
+			<div class="order-3 flex basis-full gap-2 sm:order-none sm:basis-auto">
 				<GuideDialog />
 				<RelatedDialog />
-				<Button
-					onclick={toggleMode}
-					variant="outline"
-					size="icon"
-					class="border-white/25 bg-transparent text-inherit hover:bg-white/10 hover:text-inherit dark:border-white/25 dark:bg-transparent dark:hover:bg-white/10"
-					aria-label={m.theme_toggle()}
-				>
-					<SunIcon class="dark:hidden" />
-					<MoonIcon class="hidden dark:block" />
-				</Button>
 			</div>
+			<Button
+				onclick={toggleMode}
+				variant="outline"
+				size="icon"
+				class="order-2 border-white/25 bg-transparent text-inherit hover:bg-white/10 hover:text-inherit sm:order-none dark:border-white/25 dark:bg-transparent dark:hover:bg-white/10"
+				aria-label={m.theme_toggle()}
+			>
+				<SunIcon class="dark:hidden" />
+				<MoonIcon class="hidden dark:block" />
+			</Button>
 		</div>
 	</header>
 	<main

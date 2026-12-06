@@ -19,7 +19,7 @@
 	<Dialog.Trigger>
 		{#snippet child({ props })}
 			<Button {...props} variant="outline" class={headerButton}>
-				<BookOpenIcon aria-hidden="true" /><span class="max-sm:sr-only">{m.guide_open()}</span>
+				<BookOpenIcon aria-hidden="true" /><span>{m.guide_open()}</span>
 			</Button>
 		{/snippet}
 	</Dialog.Trigger>
