@@ -19,6 +19,7 @@
 
 ### Fixed
 
+- The share preview image now loads on social networks and chats (absolute image URL).
 - The slot number and the move and remove buttons line up with the name and depth fields.
 - Millimetre fields always show a dot and one decimal (10.0, 4.2) whatever the browser language, and accept a comma when typing.
 - Typing in a field keeps the caret there when a message appears on another field, and messages no longer shift the neighbouring field.
