@@ -20,7 +20,9 @@
 >
 	<!-- Below the app layout the header band is hidden, so the size is shown here. -->
 	<div class="app:hidden">
-		<p class="text-xs font-semibold tracking-[0.08em] uppercase opacity-80">{m.size_label()}</p>
+		<p class="size-caption text-xs font-semibold tracking-[0.08em] uppercase opacity-80">
+			{stale ? m.size_stale() : m.size_label()}
+		</p>
 		<p class="text-4xl leading-none">
 			<SizeDigits {box} testid="size-mm-stack" />
 			<span class="font-heading text-xl font-semibold opacity-75">{m.unit_mm()}</span>

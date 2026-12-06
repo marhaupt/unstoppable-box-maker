@@ -132,8 +132,8 @@
 					data-stale={!box}
 					data-testid="size-band"
 				>
-					<span class="text-xs font-semibold tracking-[0.08em] uppercase opacity-80">
-						{m.size_label()}
+					<span class="size-caption text-xs font-semibold tracking-[0.08em] uppercase opacity-80">
+						{box ? m.size_label() : m.size_stale()}
 					</span>
 					<span class="text-[clamp(1.75rem,3.2vw,6rem)] leading-none whitespace-nowrap">
 						<SizeDigits box={lastBox} testid="size-mm" />

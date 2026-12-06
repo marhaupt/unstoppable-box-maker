@@ -77,6 +77,7 @@
 	"adv_windowWidth": "Window width",
 	"adv_windowChamfer": "Window corner chamfer",
 	"size_label": "Size",
+	"size_stale": "Last valid size",
 	"size_inches": "{w} × {l} × {h} in",
 	"filament_estimate": "≈ {g} g PLA · {m} m of 1.75 mm filament",
 	"filament_note": "Solid model; your slicer's infill and walls change it.",

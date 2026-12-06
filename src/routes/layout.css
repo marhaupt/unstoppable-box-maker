@@ -269,6 +269,11 @@
 		color: oklch(0.72 0.09 75);
 		text-shadow: none;
 	}
+	.scoreboard[data-stale='true'] .size-caption,
+	.scoreboard-band[data-stale='true'] .size-caption {
+		color: oklch(0.75 0.16 28);
+		opacity: 1;
+	}
 	.scoreboard-dim {
 		color: oklch(0.78 0.01 70);
 		text-shadow: none;

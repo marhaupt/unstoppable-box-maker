@@ -24,6 +24,7 @@
 - On a desktop window the header is a scoreboard band that shows the box size as its hero; the header buttons keep a dark state while their dialog is open.
 - Slot numbers are chamfered tiles, depths are large 24 px values, headings are bigger, and a slot error sits on one line under the row; on phones the slot buttons move to a second line.
 - The 3D preview sits on a darker stage floor with 40 px buttons, and from 1280 px wide the readout and the download buttons sit side by side under it; on 1080p and 4K the readout is a single wide strip.
+- Download is a chamfered keycap button, 44 px tall; while the form is invalid the scoreboard turns red and says Last valid size, and the reason appears as text next to the buttons.
 
 ### Fixed
 
@@ -41,6 +42,7 @@
 - A header button no longer turns into a light pill while its dialog is open; keyboard users get a Skip to the form link; the phone browser bar takes the dark header colour; messages appear bottom right, above the phone bar.
 - The slot depth value now renders in a loaded Barlow weight at one large size at every width, and its error no longer wraps into three lines.
 - Phones show the preview shorter so the Preset field appears on the first screen; the loading text is no longer all caps.
+- An invalid form no longer fades the readout to near-invisible or hides the reason in a hover tooltip: the readout keeps full contrast, the buttons are dashed instead of faded and the reason is readable on touch screens.
 
 ### Internal
 

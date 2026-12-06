@@ -1,8 +1,8 @@
 <script lang="ts">
 	import DownloadIcon from '@lucide/svelte/icons/download';
 	import LinkIcon from '@lucide/svelte/icons/link';
+	import TriangleAlertIcon from '@lucide/svelte/icons/triangle-alert';
 	import { toast } from 'svelte-sonner';
-	import * as Tooltip from '#lib/components/ui/tooltip/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { stlFilename } from '#lib/box/filename.js';
 	import { writeHash } from '#lib/box/hash.js';
@@ -49,30 +49,28 @@
 <div
 	class="flex gap-2 noapp:fixed noapp:inset-x-0 noapp:bottom-0 noapp:z-20 noapp:border-t noapp:bg-card noapp:p-3 noapp:pb-[max(0.75rem,env(safe-area-inset-bottom))]"
 >
-	<Tooltip.Root disabled={!!box}>
-		<Tooltip.Trigger>
-			{#snippet child({ props })}
-				<!-- A disabled button gets no hover events, so the tooltip hangs on a wrapper. -->
-				<span {...props} class="inline-flex noapp:flex-1">
-					<Button type="button" size="lg" class="noapp:w-full" disabled={!box} onclick={download}>
-						<DownloadIcon />{m.download()}
-					</Button>
-				</span>
-			{/snippet}
-		</Tooltip.Trigger>
-		<Tooltip.Content>{m.download_invalid()}</Tooltip.Content>
-	</Tooltip.Root>
-	<Tooltip.Root disabled={!!box}>
-		<Tooltip.Trigger>
-			{#snippet child({ props })}
-				<span {...props} class="inline-flex">
-					<Button type="button" size="lg" variant="outline" disabled={!box} onclick={copyLink}>
-						<LinkIcon />{m.copy_link()}
-					</Button>
-				</span>
-			{/snippet}
-		</Tooltip.Trigger>
-		<Tooltip.Content>{m.download_invalid()}</Tooltip.Content>
-	</Tooltip.Root>
+	<!-- The wrapper draws the focus ring of the clipped (chamfered) button. -->
+	<span class="chamfer-focus inline-flex noapp:flex-1">
+		<Button type="button" size="lg" class="noapp:w-full" disabled={!box} onclick={download}>
+			<DownloadIcon />{m.download()}
+		</Button>
+	</span>
+	<Button type="button" size="lg" variant="outline" disabled={!box} onclick={copyLink}>
+		<LinkIcon />{m.copy_link()}
+	</Button>
 </div>
-<p class="mt-3 text-sm text-muted-foreground">{m.supports_note()}</p>
+<!-- The reason for a disabled button is text, not a hover tooltip; it shares the cell with the supports note. -->
+<div class="mt-3 grid text-sm">
+	<p
+		class="col-start-1 row-start-1 flex items-start gap-2 font-medium text-destructive"
+		role="status"
+	>
+		{#if !box}<TriangleAlertIcon
+				class="mt-0.5 size-4 shrink-0"
+				aria-hidden="true"
+			/>{m.download_invalid()}{/if}
+	</p>
+	<p class="col-start-1 row-start-1 text-muted-foreground" class:invisible={!box}>
+		{m.supports_note()}
+	</p>
+</div>
