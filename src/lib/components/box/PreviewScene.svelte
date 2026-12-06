@@ -272,7 +272,7 @@
 </div>
 <button
 	type="button"
-	class="absolute top-2 right-2 inline-flex size-8 items-center justify-center border bg-card/90 text-foreground hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+	class="absolute top-2 right-2 inline-flex size-10 items-center justify-center border border-input bg-card/90 text-foreground hover:bg-accent"
 	aria-label={m.preview_reset()}
 	title={m.preview_reset()}
 	onclick={fit}
@@ -281,7 +281,7 @@
 </button>
 <button
 	type="button"
-	class="absolute top-2 right-12 inline-flex size-8 items-center justify-center border bg-card/90 text-foreground hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none aria-pressed:border-primary aria-pressed:text-primary"
+	class="absolute top-2 right-14 inline-flex size-10 items-center justify-center border border-input bg-card/90 text-foreground hover:bg-accent aria-pressed:border-edge aria-pressed:text-edge aria-pressed:shadow-[inset_0_0_0_1px_var(--edge)]"
 	aria-label={m.preview_labels()}
 	title={m.preview_labels()}
 	aria-pressed={labels}

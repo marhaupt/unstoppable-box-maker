@@ -14,7 +14,10 @@
 		'inline-block h-[1em] rounded-sm bg-white/15 align-middle motion-safe:animate-pulse';
 </script>
 
-<div class="scoreboard chamfer-edge px-4 py-3 {stale ? 'opacity-50' : ''}">
+<div
+	class="scoreboard chamfer-edge flex h-full flex-col px-4 py-3 app:min-[1920px]:flex-row app:min-[1920px]:flex-wrap app:min-[1920px]:items-baseline app:min-[1920px]:gap-x-10"
+	data-stale={stale}
+>
 	<!-- Below the app layout the header band is hidden, so the size is shown here. -->
 	<div class="app:hidden">
 		<p class="text-xs font-semibold tracking-[0.08em] uppercase opacity-80">{m.size_label()}</p>

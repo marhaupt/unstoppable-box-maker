@@ -52,7 +52,7 @@
 
 <div class="flex flex-col gap-4 app:h-full">
 	<div
-		class="relative h-[40vh] min-h-64 overflow-hidden border bg-card app:h-auto app:min-h-0 app:flex-1"
+		class="relative h-[260px] overflow-hidden border bg-floor sm:h-[40vh] sm:min-h-64 app:h-auto app:min-h-0 app:flex-1"
 		data-testid="preview"
 		data-ready={built && Scene ? 'true' : 'false'}
 		data-slots={built?.box.slots.length}
@@ -68,7 +68,7 @@
 					<Button type="button" variant="outline" onclick={loadScene}>{m.preview_retry()}</Button>
 				{:else}
 					<BoxIcon class="size-10 motion-safe:animate-pulse" />
-					<p class="font-heading text-lg tracking-widest uppercase">{m.preview_loading()}</p>
+					<p class="font-heading text-xl font-semibold tracking-wide">{m.preview_loading()}</p>
 				{/if}
 			</div>
 		{/if}
@@ -78,14 +78,12 @@
 			</p>
 		{/if}
 	</div>
-	<!-- Wide windows: readout and actions sit side by side instead of stretching across the preview. -->
-	<div
-		class="flex flex-col gap-4 app:min-[1800px]:flex-row app:min-[1800px]:items-start app:min-[1800px]:gap-8"
-	>
-		<div class="flex min-w-0 flex-1 flex-col gap-4 app:min-[1800px]:max-w-2xl">
+	<!-- From 1280 px readout and actions sit side by side instead of stacking under the preview. -->
+	<div class="flex flex-col gap-4 app:min-[1280px]:flex-row app:min-[1280px]:items-stretch">
+		<div class="flex min-w-0 flex-1 flex-col">
 			<Readout box={fallback} volume={built?.mesh.volume} stale={!box} />
 		</div>
-		<div class="flex min-w-0 flex-1 flex-col gap-4 app:min-[1800px]:max-w-xl">
+		<div class="flex min-w-0 flex-col app:min-[1280px]:w-[clamp(20rem,40%,32rem)]">
 			<Actions {box} />
 		</div>
 	</div>
