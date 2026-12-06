@@ -45,6 +45,7 @@
 </script>
 
 <form
+	id="form"
 	method="POST"
 	use:enhance
 	class="flex flex-col gap-6 app:min-h-0"

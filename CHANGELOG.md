@@ -21,6 +21,7 @@
 - The 3D preview labels every slot with its number and name in a column beside the box, joined to the slot by a thin line and never overlapping; a button next to Reset view hides the labels.
 - The layout uses the full width of wide screens (1080p up to 4K): a form column of sensible width, the preview filling the rest, readout and download side by side, and larger text on 2K and 4K.
 - New look foundation: square controls with an 8 mm chamfer on the primary button, scoreboard and dialogs, a solid focus ring in both themes, 40 px controls and stronger control edges.
+- On a desktop window the header is a scoreboard band that shows the box size as its hero; the header buttons keep a dark state while their dialog is open.
 
 ### Fixed
 
@@ -35,6 +36,7 @@
 - Downloads no longer get lost in some browsers, the phone footer is no longer hidden under the download bar, Copy link is disabled while the input is invalid, the preview always matches the size readout, a failed preview load shows a retry, and an unreadable link is kept until you edit.
 - The 3D slot labels now scale with the rest of the page on 2K and 4K screens.
 - On phones and tablets the header wordmark stays on one line; How to use and Inserts move to a second row with their labels.
+- A header button no longer turns into a light pill while its dialog is open; keyboard users get a Skip to the form link; the phone browser bar takes the dark header colour; messages appear bottom right, above the phone bar.
 
 ### Internal
 

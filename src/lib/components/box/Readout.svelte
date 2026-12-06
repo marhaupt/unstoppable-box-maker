@@ -1,7 +1,8 @@
 <script lang="ts">
 	import TriangleAlertIcon from '@lucide/svelte/icons/triangle-alert';
 	import { WIDTH_WARNING_MM } from '#lib/box/schema.js';
-	import { boxSize, formatInches, formatMm } from '#lib/box/format.js';
+	import { boxSize, formatInches } from '#lib/box/format.js';
+	import SizeDigits from './SizeDigits.svelte';
 	import { filamentEstimate } from '#lib/box/filament.js';
 	import type { Box } from '#lib/box/types.js';
 	import { m } from '#lib/paraglide/messages.js';
@@ -11,21 +12,17 @@
 	const size = $derived(boxSize(box));
 	const skeleton =
 		'inline-block h-[1em] rounded-sm bg-white/15 align-middle motion-safe:animate-pulse';
-	const text = $derived(size.map(formatMm).join(' × '));
 </script>
 
 <div class="scoreboard chamfer-edge px-4 py-3 {stale ? 'opacity-50' : ''}">
-	<p class="text-xs font-semibold tracking-widest uppercase opacity-80">{m.size_label()}</p>
-	<p
-		class="font-heading text-3xl font-semibold tracking-wide tabular-nums sm:text-5xl"
-		data-testid="size-mm"
-	>
-		<!-- Re-created on change so the digits tick in; reduced motion skips it. -->
-		{#key text}<span class="inline-block motion-safe:animate-[roll_220ms_ease-out]">
-				{text}
-			</span>{/key}
-		<span class="text-xl opacity-75">{m.unit_mm()}</span>
-	</p>
+	<!-- Below the app layout the header band is hidden, so the size is shown here. -->
+	<div class="app:hidden">
+		<p class="text-xs font-semibold tracking-[0.08em] uppercase opacity-80">{m.size_label()}</p>
+		<p class="text-4xl leading-none">
+			<SizeDigits {box} testid="size-mm-stack" />
+			<span class="font-heading text-xl font-semibold opacity-75">{m.unit_mm()}</span>
+		</p>
+	</div>
 	<p class="scoreboard-dim text-sm tabular-nums" title={m.size_inches_note()} data-testid="size-in">
 		{m.size_inches({
 			w: formatInches(size[0]),

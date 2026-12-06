@@ -14,6 +14,8 @@
 	import RelatedDialog from '#lib/components/box/RelatedDialog.svelte';
 	import VersionDialog from '#lib/components/box/VersionDialog.svelte';
 	import PreviewPanel from '#lib/components/box/PreviewPanel.svelte';
+	import SizeDigits from '#lib/components/box/SizeDigits.svelte';
+	import { headerSurface } from '#lib/components/box/header-button.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { DEFAULT_ADVANCED } from '#lib/box/defaults.js';
 	import { writeHash } from '#lib/box/hash.js';
@@ -103,13 +105,19 @@
 	<meta name="twitter:image" content={`${SITE_URL}/og.png`} />
 </svelte:head>
 
-<div class="flex min-h-svh flex-col app:h-dvh app:overflow-hidden noapp:pb-24">
+<a
+	href="#form"
+	class="fixed top-2 left-2 z-50 -translate-y-20 bg-primary px-3 py-2 font-medium text-primary-foreground focus:translate-y-0"
+>
+	{m.skip_to_form()}
+</a>
+<div class="flex min-h-svh flex-col app:h-dvh app:overflow-hidden noapp:pb-28">
 	<header class="masthead border-t-4 border-b border-t-primary border-b-primary/40">
 		<div
-			class="flex w-full flex-wrap items-center gap-2 px-4 py-2 min-[1920px]:px-10 sm:px-6 app:h-16 app:flex-nowrap app:py-0"
+			class="flex w-full flex-wrap items-center gap-2 px-4 py-2 min-[1920px]:px-10 sm:px-6 app:flex-nowrap app:gap-6 app:py-3"
 		>
 			<h1
-				class="order-1 mr-auto flex min-w-0 items-center gap-2 text-xl leading-none font-bold tracking-wider sm:gap-2.5 sm:text-4xl app:order-none"
+				class="order-1 mr-auto flex min-w-0 items-center gap-2 text-xl leading-none font-bold tracking-wider sm:gap-2.5 sm:text-4xl app:order-none app:mr-0 app:shrink-0 app:text-[clamp(1.5rem,2.4vw,2.5rem)]"
 			>
 				<PackageIcon
 					class="size-8 shrink-0 bg-primary p-1 text-primary-foreground sm:size-9"
@@ -117,6 +125,22 @@
 				/>
 				{m.app_title()}
 			</h1>
+			<!-- App layout: the size is the hero of the header; below it the phone bar shows it. -->
+			<div class="hidden min-w-0 flex-1 justify-center app:flex">
+				<p
+					class="scoreboard-band chamfer-edge flex items-baseline gap-3 px-5 py-2"
+					data-stale={!box}
+					data-testid="size-band"
+				>
+					<span class="text-xs font-semibold tracking-[0.08em] uppercase opacity-80">
+						{m.size_label()}
+					</span>
+					<span class="text-[clamp(1.75rem,3.2vw,6rem)] leading-none whitespace-nowrap">
+						<SizeDigits box={lastBox} testid="size-mm" />
+						<span class="font-heading text-[0.45em] font-semibold opacity-75">{m.unit_mm()}</span>
+					</span>
+				</p>
+			</div>
 			<div class="order-3 flex basis-full gap-2 app:order-none app:basis-auto">
 				<GuideDialog />
 				<RelatedDialog />
@@ -125,7 +149,7 @@
 				onclick={toggleMode}
 				variant="outline"
 				size="icon"
-				class="order-2 border-white/25 bg-transparent text-inherit hover:bg-white/10 hover:text-inherit dark:border-white/25 dark:bg-transparent dark:hover:bg-white/10 app:order-none"
+				class="order-2 {headerSurface} app:order-none"
 				aria-label={m.theme_toggle()}
 			>
 				<SunIcon class="dark:hidden" />
