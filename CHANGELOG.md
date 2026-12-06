@@ -54,6 +54,7 @@
 - A reload in dark mode no longer flashes light while developing, and the browser knows the page supports both themes before its styles load.
 - Buttons, dropdowns and other clickable controls show the pointer cursor again.
 - The box name field shows an example (e.g. Core + upgrades) instead of the word Optional.
+- On phones the supports note sits right under the size readout, with an info icon, instead of far from Download.
 
 ### Internal
 

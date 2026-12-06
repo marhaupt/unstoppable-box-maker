@@ -11,8 +11,6 @@
 	import SizeDigits from './SizeDigits.svelte';
 
 	let { box, fallback }: { box: Box | null; fallback: Box } = $props();
-	// No window, no supports: the note follows the shown box (the last valid one while the form is invalid).
-	const needsSupports = $derived((box ?? fallback).advanced.window);
 
 	const download = async () => {
 		if (!box) return;
@@ -85,7 +83,7 @@
 		<LinkIcon /><span class="max-sm:sr-only">{m.copy_link()}</span>
 	</Button>
 </div>
-<!-- The reason for a disabled button is text, not a hover tooltip; it shares the cell with the supports note. -->
+<!-- The reason for a disabled button is text, not a hover tooltip. -->
 <div class="mt-3 grid text-sm">
 	<p
 		class="col-start-1 row-start-1 flex items-start gap-2 font-medium text-destructive"
@@ -96,9 +94,4 @@
 				aria-hidden="true"
 			/>{m.download_invalid()}{/if}
 	</p>
-	{#if needsSupports}
-		<p class="col-start-1 row-start-1 text-muted-foreground" class:invisible={!box}>
-			{m.supports_note()}
-		</p>
-	{/if}
 </div>

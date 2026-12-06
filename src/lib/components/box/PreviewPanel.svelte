@@ -5,6 +5,7 @@
 	import type { BoxMesh } from '#lib/geometry/box.js';
 	import type { Box } from '#lib/box/types.js';
 	import { m } from '#lib/paraglide/messages.js';
+	import InfoIcon from '@lucide/svelte/icons/info';
 	import Actions from './Actions.svelte';
 	import Readout from './Readout.svelte';
 
@@ -82,6 +83,12 @@
 	<div class="flex flex-col gap-4 app:min-[1280px]:flex-row app:min-[1280px]:items-stretch">
 		<div class="flex min-w-0 flex-1 flex-col">
 			<Readout box={fallback} volume={built?.mesh.volume} stale={!box} />
+			<!-- No window, no supports; follows the shown box (the last valid one while the form is invalid). -->
+			{#if fallback.advanced.window}
+				<p class="mt-3 flex items-start gap-2 text-sm text-muted-foreground">
+					<InfoIcon class="mt-0.5 size-4 shrink-0" aria-hidden="true" />{m.supports_note()}
+				</p>
+			{/if}
 		</div>
 		<div class="flex min-w-0 flex-col app:min-[1280px]:w-[clamp(20rem,40%,32rem)]">
 			<Actions {box} {fallback} />
