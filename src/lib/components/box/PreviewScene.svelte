@@ -65,9 +65,25 @@
 	// Left strip kept free of the box (the camera view is shifted right) for the label column.
 	const gutter = $derived(Math.min(130 * u, W * 0.35));
 	let anchors = $state<{ x: number; y: number }[]>([]);
+	// Screen bbox of the whole box in px (all 8 corners); fit() and the e2e tests use it.
+	const corners = () =>
+		[-1, 1].flatMap((i) =>
+			[-1, 1].flatMap((j) =>
+				[0, 1].map((k) => new Vector3((i * width) / 2, (j * a.length) / 2, k * a.height))
+			)
+		);
+	const screenBox = () => {
+		const pts = corners().map((c) => c.project(camera!));
+		const xs = pts.map((v) => ((v.x + 1) / 2) * W);
+		const ys = pts.map((v) => ((1 - v.y) / 2) * H);
+		return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
+	};
+	let bbox = $state('');
 	const project = () => {
 		if (!camera || !W) return;
 		camera.updateMatrixWorld();
+		const b = screenBox();
+		bbox = [b.x0, b.y0, b.x1, b.y1].map(Math.round).join(',');
 		let x = a.wall;
 		anchors = box.slots.map((s) => {
 			const v = new Vector3(x + s.depth / 2 - width / 2, -a.length / 2, a.height).project(camera!);
@@ -137,24 +153,45 @@
 	let camera = $state<PerspectiveCamera>();
 	let controls = $state<OrbitControlsType>();
 	let fitted = 0;
+	// A small edit keeps the user's view, unless the box no longer fits in it.
+	const inView = () => {
+		const b = screenBox();
+		return b.x0 >= gutter && b.x1 <= W && b.y0 >= 0 && b.y1 <= H;
+	};
 	const fit = () => {
 		if (!camera || !controls || !W) return;
 		fitted = size;
-		// A narrow panel (phone) has a small horizontal field of view: back off to keep it in.
-		const dist =
-			(Math.hypot(width, a.length, a.height) / 2 / Math.sin((camera.fov * Math.PI) / 360)) *
-			1.05 *
-			Math.max(1, H / (W - gutter));
-		const dir = [1, -0.55, 1.15];
-		const k = dist / Math.hypot(...dir);
-		camera.position.set(dir[0] * k, dir[1] * k, dir[2] * k + a.height / 2);
+		camera.aspect = W / H;
+		camera.setViewOffset(W, H, -gutter / 2, 0, W, H);
 		controls.target.set(0, 0, a.height / 2);
+		const dir = [1, -0.55, 1.15];
+		const unit = Math.hypot(...dir);
+		// Project the 8 corners and back off until they fit the free area (right of the label
+		// gutter) with a margin; perspective is not linear in the distance, so iterate.
+		const cx = (W + gutter) / 2;
+		let dist = Math.hypot(width, a.length, a.height);
+		for (let i = 0; i < 8; i++) {
+			const k = dist / unit;
+			camera.position.set(dir[0] * k, dir[1] * k, dir[2] * k + a.height / 2);
+			camera.lookAt(controls.target);
+			camera.updateMatrixWorld();
+			const b = screenBox();
+			const halfW = Math.max(cx - b.x0, b.x1 - cx);
+			const halfH = Math.max(H / 2 - b.y0, b.y1 - H / 2);
+			dist *= Math.max(halfW / ((W - gutter) / 2 - W * 0.03), halfH / (H * 0.47));
+		}
+		camera.position.set(
+			(dir[0] * dist) / unit,
+			(dir[1] * dist) / unit,
+			(dir[2] * dist) / unit + a.height / 2
+		);
 		controls.update();
+		project();
 	};
 	$effect(() => {
 		if (!camera || !controls || !W) return;
 		const ratio = size / (fitted || size);
-		if (fitted && ratio < 1.3 && ratio > 1 / 1.3) return;
+		if (fitted && ratio < 1.3 && ratio > 1 / 1.3 && inView()) return;
 		fit();
 	});
 </script>
@@ -201,6 +238,8 @@
 </Canvas>
 <div
 	class="pointer-events-none absolute inset-0 overflow-hidden"
+	data-testid="preview-overlay"
+	data-bbox={bbox}
 	bind:clientWidth={W}
 	bind:clientHeight={H}
 >

@@ -23,6 +23,7 @@
 
 ### Fixed
 
+- The 3D view now fits the whole box on any window size, so wide screens no longer cut off its bottom.
 - The size readout no longer jumps after a reload: the filament estimate reserves its space and shows a placeholder until the preview is built.
 - The share preview image now loads on social networks and chats (absolute image URL).
 - The slot number and the move and remove buttons line up with the name and depth fields.

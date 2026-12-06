@@ -119,3 +119,38 @@ for (const [width, height] of [
 			.toBe(0);
 	});
 }
+
+for (const [width, height] of [
+	[390, 844],
+	[1280, 800],
+	[1920, 1080],
+	[2560, 1440],
+	[3840, 2160]
+]) {
+	for (const preset of ['Floor 1', 'Core + upgrades']) {
+		test(`the whole box fits the 3D view (${preset}, ${width}x${height})`, async ({ page }) => {
+			await page.setViewportSize({ width, height });
+			await page.goto('/', { waitUntil: 'networkidle' });
+			await page.getByRole('combobox', { name: 'Preset' }).click();
+			await page.getByRole('option', { name: preset }).first().click();
+			await expect(page.getByTestId('preview')).toHaveAttribute(
+				'data-slots',
+				preset === 'Floor 1' ? '2' : '9'
+			);
+			const overlay = page.getByTestId('preview-overlay');
+			const inside = async () => {
+				const el = await overlay.elementHandle();
+				const [x0, y0, x1, y1] = (await el.getAttribute('data-bbox'))!.split(',').map(Number);
+				const r = await el.evaluate((e) => ({ w: e.clientWidth, h: e.clientHeight }));
+				const mx = r.w * 0.02;
+				const my = r.h * 0.02;
+				return x1 > x0 && x0 >= mx && y0 >= my && x1 <= r.w - mx && y1 <= r.h - my;
+			};
+			await expect.poll(inside).toBe(true);
+			await page.getByRole('button', { name: 'Reset view' }).click();
+			await expect.poll(inside).toBe(true);
+			await page.getByRole('button', { name: 'Slot labels' }).click();
+			await expect.poll(inside).toBe(true);
+		});
+	}
+}
