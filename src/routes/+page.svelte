@@ -7,7 +7,7 @@
 	import PackageIcon from '@lucide/svelte/icons/package-open';
 	import SunIcon from '@lucide/svelte/icons/sun';
 	import { superForm } from 'sveltekit-superforms';
-	import { valibotClient } from 'sveltekit-superforms/adapters';
+	import { valibotClient } from 'sveltekit-superforms/adapters/valibot';
 	import BoxForm from '#lib/components/box/BoxForm.svelte';
 	import VersionDialog from '#lib/components/box/VersionDialog.svelte';
 	import PreviewPanel from '#lib/components/box/PreviewPanel.svelte';
