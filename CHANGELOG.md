@@ -11,6 +11,7 @@
 - Dark stone and amber look in light and dark themes, scoreboard-style size readout, phone layout with a sticky download bar.
 - On a large window the page is a fixed frame: header, footer, preview and download stay in view and only the slot list scrolls.
 - The footer links to the source code on GitHub.
+- Advanced shows a short warning, marks values that differ from the defaults with the default and a reset button, and counts them in its header.
 - Shared links show a preview image in social networks and chats.
 
 ### Fixed

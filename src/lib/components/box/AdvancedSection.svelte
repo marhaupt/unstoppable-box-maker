@@ -1,8 +1,12 @@
 <script lang="ts">
+	import TriangleAlertIcon from '@lucide/svelte/icons/triangle-alert';
 	import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
 	import type { FormPathLeaves, SuperForm } from 'sveltekit-superforms';
+	import * as Alert from '#lib/components/ui/alert/index.js';
+	import { Badge } from '#lib/components/ui/badge/index.js';
 	import * as Collapsible from '#lib/components/ui/collapsible/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
+	import { changedKeys } from '#lib/box/changed.js';
 	import { DEFAULT_ADVANCED } from '#lib/box/defaults.js';
 	import type { Box } from '#lib/box/types.js';
 	import { m } from '#lib/paraglide/messages.js';
@@ -11,6 +15,8 @@
 	let { sf, open = $bindable(false) }: { sf: SuperForm<Box>; open: boolean } = $props();
 	// svelte-ignore state_referenced_locally
 	const { form } = sf;
+
+	const changed = $derived(changedKeys($form.advanced).length);
 
 	const groups: { help: () => string; fields: [string, () => string][] }[] = [
 		{
@@ -51,10 +57,21 @@
 	<Collapsible.Trigger
 		class="group flex w-full items-center justify-between border-y py-2 text-left font-heading text-xl font-semibold tracking-wide uppercase"
 	>
-		{m.advanced_heading()}
+		<span class="flex items-center gap-2">
+			{m.advanced_heading()}
+			{#if changed > 0}
+				<Badge class="font-sans tracking-normal normal-case">
+					{m.advanced_changed({ count: changed })}
+				</Badge>
+			{/if}
+		</span>
 		<ChevronDownIcon class="size-5 transition-transform group-data-[state=open]:rotate-180" />
 	</Collapsible.Trigger>
 	<Collapsible.Content class="space-y-6 pt-4">
+		<Alert.Root variant="warning" role="note">
+			<TriangleAlertIcon />
+			<Alert.Description>{m.advanced_disclaimer()}</Alert.Description>
+		</Alert.Root>
 		{#each groups as g (g.help)}
 			<fieldset class="space-y-3">
 				<p class="text-sm text-muted-foreground">{g.help()}</p>
@@ -67,6 +84,7 @@
 							number
 							unit
 							decimals={2}
+							defaultValue={DEFAULT_ADVANCED[key as keyof typeof DEFAULT_ADVANCED]}
 						/>
 					{/each}
 				</div>

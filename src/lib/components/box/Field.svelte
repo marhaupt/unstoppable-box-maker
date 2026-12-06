@@ -2,6 +2,9 @@
 	import { Control, Field, FieldErrors, Label } from 'formsnap';
 	import { formFieldProxy, type FormPathLeaves, type SuperForm } from 'sveltekit-superforms';
 	import { Input } from '#lib/components/ui/input/index.js';
+	import RotateCcwIcon from '@lucide/svelte/icons/rotate-ccw';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { isChanged } from '#lib/box/changed.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { errorText } from '#lib/messages.js';
 	import type { Box } from '#lib/box/types.js';
@@ -19,6 +22,8 @@
 		class?: string;
 		/** Extra attributes for the input, e.g. a data attribute to find it. */
 		inputAttrs?: Record<string, string>;
+		/** Advanced fields: highlights a value that differs from this default and offers a reset. */
+		defaultValue?: number;
 	}
 	let {
 		form,
@@ -30,7 +35,8 @@
 		unit = false,
 		placeholder,
 		class: className,
-		inputAttrs
+		inputAttrs,
+		defaultValue
 	}: Props = $props();
 
 	// The field is keyed by its path in every parent list, so `name` never changes per instance.
@@ -45,6 +51,11 @@
 		if (typeof n !== 'number' || !Number.isFinite(n)) return '';
 		const s = n.toFixed(decimals);
 		return decimals > 1 && s.endsWith('0') ? s.slice(0, -1) : s;
+	};
+	const changed = $derived(defaultValue !== undefined && isChanged($value, defaultValue));
+	const reset = () => {
+		typing = null;
+		$value = defaultValue as never;
 	};
 	const type = (e: Event & { currentTarget: HTMLInputElement }) => {
 		typing = e.currentTarget.value;
@@ -72,7 +83,9 @@
 							autocomplete="off"
 							oninput={type}
 							onblur={() => (typing = null)}
-							class={unit ? 'pr-10 font-heading text-lg tabular-nums' : ''}
+							class="{unit ? 'pr-10 font-heading text-lg tabular-nums' : ''} {changed
+								? 'border-primary ring-2 ring-primary/40'
+								: ''}"
 						/>
 					{:else}
 						<Input {...props} {...inputAttrs} bind:value={$value as string} {placeholder} />
@@ -88,6 +101,20 @@
 				</div>
 			{/snippet}
 		</Control>
+		{#if changed && defaultValue !== undefined}
+			<p class="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
+				{m.field_default({ value: show(defaultValue) })}
+				<Button
+					type="button"
+					variant="ghost"
+					size="icon-xs"
+					aria-label={m.field_reset({ label })}
+					onclick={reset}
+				>
+					<RotateCcwIcon />
+				</Button>
+			</p>
+		{/if}
 		<FieldErrors class="mt-1 text-sm text-destructive">
 			{#snippet children({ errors, errorProps })}
 				{#each errors as e (e)}
