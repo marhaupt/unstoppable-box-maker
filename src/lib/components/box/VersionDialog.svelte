@@ -18,7 +18,7 @@
 		</Dialog.Header>
 		{#each RELEASES as r (r.version)}
 			<section class="space-y-2">
-				<h3 class="text-lg">{m.whatsnew_release({ version: r.version, date: r.date })}</h3>
+				<h3 class="text-xl">{m.whatsnew_release({ version: r.version, date: r.date })}</h3>
 				<ul class="space-y-2">
 					{#each r.notes as note, i (i)}
 						<li>

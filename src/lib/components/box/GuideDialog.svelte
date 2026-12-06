@@ -25,7 +25,7 @@
 	</Dialog.Trigger>
 	<Dialog.Content class="max-h-[80dvh] overflow-y-auto sm:max-w-lg">
 		<Dialog.Header>
-			<Dialog.Title class="text-xl">{m.guide_title()}</Dialog.Title>
+			<Dialog.Title>{m.guide_title()}</Dialog.Title>
 			<Dialog.Description class="sr-only">{m.guide_title()}</Dialog.Description>
 		</Dialog.Header>
 		<ol class="list-decimal space-y-3 pl-5 marker:font-semibold marker:text-primary">
