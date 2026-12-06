@@ -1,4 +1,4 @@
-# Unstoppable Inserts
+# Unstoppable Box Maker
 
 Generate printable STL card boxes for board game inserts of the Unstoppable system (Unstoppable,
 Dungeon Crawler Carl: Unstoppable and other games or expansions on it).
@@ -9,7 +9,7 @@ You enter only slot depths in millimetres. The app builds the box in your browse
 preview and downloads one STL per box. There is no server; the whole box lives in the URL hash, so a
 link shares it.
 
-![Unstoppable Inserts: slot form, 3D preview and box size](docs/screenshot.png)
+![Unstoppable Box Maker: slot form, 3D preview and box size](docs/screenshot.png)
 
 ## How it works
 
@@ -25,11 +25,11 @@ Full description: [docs/SPEC.md](docs/SPEC.md).
 
 ## Run locally
 
-Source: <https://github.com/marhaupt/unstoppable-inserts>
+Source: <https://github.com/marhaupt/unstoppable-box-maker>
 
 ```sh
-git clone https://github.com/marhaupt/unstoppable-inserts.git
-cd unstoppable-inserts
+git clone https://github.com/marhaupt/unstoppable-box-maker.git
+cd unstoppable-box-maker
 pnpm install
 pnpm dev
 ```

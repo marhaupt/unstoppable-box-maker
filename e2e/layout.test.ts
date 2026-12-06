@@ -47,18 +47,18 @@ test('phone: the sticky bar never covers a focused field or the footer', async (
 
 test('page has a title and description', async ({ page }) => {
 	await page.goto('/');
-	await expect(page).toHaveTitle('Unstoppable Inserts');
+	await expect(page).toHaveTitle('Unstoppable Box Maker');
 	await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /STL/);
 	await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
 		'content',
-		'Unstoppable Inserts'
+		'Unstoppable Box Maker'
 	);
 });
 
 test('footer links to the source on GitHub in a new tab', async ({ page }) => {
 	await page.goto('/');
 	const link = page.getByRole('link', { name: 'Source on GitHub' });
-	await expect(link).toHaveAttribute('href', 'https://github.com/marhaupt/unstoppable-inserts');
+	await expect(link).toHaveAttribute('href', 'https://github.com/marhaupt/unstoppable-box-maker');
 	await expect(link).toHaveAttribute('target', '_blank');
 	await expect(link).toHaveAttribute('rel', /noopener/);
 });

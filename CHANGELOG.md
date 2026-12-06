@@ -14,6 +14,7 @@
 - Advanced shows a short warning, marks values that differ from the defaults with the default and a reset button, and counts them in its header.
 - The footer shows the version; click it for the features of each release.
 - Shared links show a preview image in social networks and chats.
+- The app is now called Unstoppable Box Maker.
 - The size readout estimates the PLA weight and filament length of a solid print.
 - The 3D preview labels every slot with its number and name in a column beside the box, joined to the slot by a thin line and never overlapping; a button next to Reset view hides the labels.
 

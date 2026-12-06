@@ -1,4 +1,4 @@
-# Unstoppable Inserts — agent guide
+# Unstoppable Box Maker — agent guide
 
 Web app that generates STL card boxes for board game inserts of the Unstoppable system. Everything runs
 in the browser; no server. Full product description: [docs/SPEC.md](docs/SPEC.md).

@@ -139,7 +139,7 @@
 		>
 			<p>{m.footer_disclaimer()}</p>
 			<a
-				href="https://github.com/marhaupt/unstoppable-inserts"
+				href="https://github.com/marhaupt/unstoppable-box-maker"
 				target="_blank"
 				rel="noopener"
 				class="underline underline-offset-4 hover:text-foreground"

@@ -1,6 +1,6 @@
 {
 	"$schema": "https://inlang.com/schema/inlang-message-format",
-	"app_title": "Unstoppable Inserts",
+	"app_title": "Unstoppable Box Maker",
 	"theme_toggle": "Toggle theme",
 	"whatsnew_title": "What's new",
 	"whatsnew_release": "Version {version} · {date}",

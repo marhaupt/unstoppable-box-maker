@@ -1,4 +1,4 @@
-# Unstoppable Inserts — product spec
+# Unstoppable Box Maker — product spec
 
 ## Goal
 

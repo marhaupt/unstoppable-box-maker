@@ -1,7 +1,7 @@
 import type { BoxMesh } from './box';
 
 /** Binary STL (little endian): 80-byte header, triangle count, 50 bytes per triangle. */
-export function toBinaryStl(mesh: BoxMesh, header = 'Unstoppable Inserts'): Uint8Array {
+export function toBinaryStl(mesh: BoxMesh, header = 'Unstoppable Box Maker'): Uint8Array {
 	const { positions: p, indices: idx } = mesh;
 	const count = idx.length / 3;
 	const out = new Uint8Array(84 + count * 50);
