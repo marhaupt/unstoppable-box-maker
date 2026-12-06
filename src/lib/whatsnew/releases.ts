@@ -21,8 +21,7 @@ export const RELEASES: Release[] = [
 			n(m.whatsnew_0_1_4_title, m.whatsnew_0_1_4_body),
 			n(m.whatsnew_0_1_5_title, m.whatsnew_0_1_5_body),
 			n(m.whatsnew_0_1_6_title, m.whatsnew_0_1_6_body),
-			n(m.whatsnew_0_1_7_title, m.whatsnew_0_1_7_body),
-			n(m.whatsnew_0_1_8_title, m.whatsnew_0_1_8_body)
+			n(m.whatsnew_0_1_7_title, m.whatsnew_0_1_7_body)
 		]
 	}
 ];
