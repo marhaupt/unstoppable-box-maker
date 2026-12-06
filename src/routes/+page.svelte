@@ -158,7 +158,7 @@
 		</div>
 	</header>
 	<main
-		class="grid w-full flex-1 gap-6 px-4 pt-4 pb-6 min-[1920px]:px-10 sm:px-6 app:min-h-0 app:grid-cols-[clamp(360px,26vw,500px)_minmax(0,1fr)] app:grid-rows-[minmax(0,1fr)] app:gap-8 app:pt-6 app:pb-4"
+		class="grid w-full flex-1 gap-6 px-4 pt-4 pb-6 min-[1920px]:px-10 sm:px-6 app:min-h-0 app:grid-cols-[clamp(440px,28vw,500px)_minmax(0,1fr)] app:grid-rows-[minmax(0,1fr)] app:gap-8 app:pt-6 app:pb-4"
 	>
 		<aside class="app:order-last app:min-h-0">
 			<PreviewPanel {box} fallback={lastBox} {highlight} />

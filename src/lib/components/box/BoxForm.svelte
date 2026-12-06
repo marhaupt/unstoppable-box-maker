@@ -59,7 +59,7 @@
 		class="app:scroll-shadows relative space-y-6 app:-mx-3 app:min-h-0 app:flex-1 app:scroll-py-8 app:overflow-y-auto app:px-3"
 	>
 		<section class="space-y-3">
-			<h2 class="text-xl">{m.slots_heading()}</h2>
+			<h2 class="text-[1.75rem] leading-8">{m.slots_heading()}</h2>
 			<p class="text-sm text-muted-foreground">{m.slots_help()}</p>
 			<SlotList {sf} bind:highlight />
 		</section>

@@ -40,7 +40,7 @@
 	<ol class="divide-y divide-border border-y">
 		{#each $form.slots.keys() as i (i)}
 			<li
-				class="grid grid-cols-[2.5rem_1fr_7rem_auto] items-start gap-x-2 py-2 transition-colors {highlight ===
+				class="grid grid-cols-[2.5rem_minmax(0,1fr)_6.75rem] items-start gap-x-2 gap-y-1 py-2 transition-colors sm:grid-cols-[2.5rem_minmax(0,1fr)_6.75rem_auto] {highlight ===
 				i
 					? 'bg-accent'
 					: ''}"
@@ -49,8 +49,9 @@
 				onfocusin={() => (highlight = i)}
 				onfocusout={() => (highlight = null)}
 			>
+				<!-- Slot tile: the box's 8 mm chamfer. -->
 				<span
-					class="grid size-10 place-items-center border border-primary/60 bg-primary/15 font-heading text-base font-semibold tabular-nums"
+					class="chamfer-edge grid size-10 place-items-center font-heading text-xl font-bold tabular-nums [--edge-color:var(--edge)] [--fill:color-mix(in_oklch,var(--primary)_22%,var(--card))]"
 				>
 					{i + 1}
 				</span>
@@ -60,6 +61,9 @@
 					label={m.slot_name_label({ n: i + 1 })}
 					hideLabel
 					placeholder={m.slot_placeholder({ n: i + 1 })}
+					class="contents"
+					controlClass="col-start-2 row-start-1"
+					errorClass="col-span-2 col-start-2 mt-0"
 				/>
 				<Field
 					form={sf}
@@ -70,8 +74,14 @@
 					unit
 					decimals={1}
 					inputAttrs={{ 'data-slot-depth': String(i) }}
+					class="contents"
+					controlClass="col-start-3 row-start-1"
+					errorClass="col-span-2 col-start-2 mt-0"
 				/>
-				<div class="flex h-10 items-center">
+				<!-- Phones: a second line under the fields, still 40 px targets. -->
+				<div
+					class="col-span-2 col-start-2 row-start-2 flex h-10 items-center justify-end sm:col-span-1 sm:col-start-4 sm:row-start-1"
+				>
 					<Button
 						type="button"
 						variant="ghost"

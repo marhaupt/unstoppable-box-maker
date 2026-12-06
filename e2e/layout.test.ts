@@ -100,8 +100,15 @@ for (const width of [1280, 390]) {
 			});
 			console.log(width, scheme, JSON.stringify(m));
 			expect(m.badge.h).toBeCloseTo(m.name.h, 1);
-			for (const item of [m.badge, m.depth, ...m.buttons]) {
+			// Phones put the buttons on a second line under the fields; they still share one centre line.
+			const phone = width < 640;
+			for (const item of [m.badge, m.depth, ...(phone ? [] : m.buttons)]) {
 				expect(Math.abs(item.c - m.name.c)).toBeLessThanOrEqual(0.5);
+			}
+			for (const b of m.buttons) {
+				expect(Math.abs(b.c - m.buttons[0].c)).toBeLessThanOrEqual(0.5);
+				if (phone) expect(b.c).toBeGreaterThan(m.name.c + m.name.h / 2);
+				expect(b.h).toBeGreaterThanOrEqual(40);
 			}
 		});
 	}

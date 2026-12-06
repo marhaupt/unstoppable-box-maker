@@ -55,7 +55,7 @@
 
 <Collapsible.Root bind:open>
 	<Collapsible.Trigger
-		class="group flex w-full items-center justify-between border-y py-2 text-left font-heading text-xl font-semibold tracking-wide uppercase"
+		class="group flex w-full items-center justify-between border-y py-3 text-left font-heading text-[1.75rem] leading-8 font-semibold tracking-wide uppercase"
 	>
 		<span class="flex items-center gap-2">
 			{m.advanced_heading()}

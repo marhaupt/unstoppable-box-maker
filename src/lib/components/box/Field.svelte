@@ -20,6 +20,10 @@
 		unit?: boolean;
 		placeholder?: string;
 		class?: string;
+		/** Classes of the input box, e.g. to place it in a grid. */
+		controlClass?: string;
+		/** Classes of the error list, e.g. to place it under a grid row. */
+		errorClass?: string;
 		/** Extra attributes for the input, e.g. a data attribute to find it. */
 		inputAttrs?: Record<string, string>;
 		/** Advanced fields: highlights a value that differs from this default and offers a reset. */
@@ -35,6 +39,8 @@
 		unit = false,
 		placeholder,
 		class: className,
+		controlClass,
+		errorClass,
 		inputAttrs,
 		defaultValue
 	}: Props = $props();
@@ -72,7 +78,7 @@
 				<Label class="{hideLabel ? 'sr-only' : 'mb-1.5 block'} text-sm leading-none font-medium">
 					{label}
 				</Label>
-				<div class="relative">
+				<div class="relative {controlClass}">
 					{#if number}
 						<Input
 							{...props}
@@ -83,16 +89,16 @@
 							autocomplete="off"
 							oninput={type}
 							onblur={() => (typing = null)}
-							class="{unit ? 'pr-10 font-heading text-lg tabular-nums' : ''} {changed
-								? 'border-primary ring-2 ring-primary/40'
-								: ''}"
+							class="{unit
+								? 'pr-10 font-heading text-2xl font-semibold tabular-nums md:text-2xl'
+								: ''} {changed ? 'border-edge shadow-[inset_0_0_0_1px_var(--edge)]' : ''}"
 						/>
 					{:else}
 						<Input {...props} {...inputAttrs} bind:value={$value as string} {placeholder} />
 					{/if}
 					{#if unit}
 						<span
-							class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-muted-foreground"
+							class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-base text-muted-foreground"
 							aria-hidden="true"
 						>
 							{m.unit_mm()}
@@ -108,6 +114,7 @@
 					type="button"
 					variant="ghost"
 					size="icon-xs"
+					class="relative after:absolute after:-inset-2"
 					aria-label={m.field_reset({ label })}
 					onclick={reset}
 				>
@@ -115,7 +122,7 @@
 				</Button>
 			</p>
 		{/if}
-		<FieldErrors class="mt-1 text-sm text-destructive">
+		<FieldErrors class="{errorClass ?? 'mt-1'} text-sm text-destructive">
 			{#snippet children({ errors, errorProps })}
 				{#each errors as e (e)}
 					<p {...errorProps}>{errorText(e)}</p>
