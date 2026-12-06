@@ -48,7 +48,7 @@
 	"preset_loaded": "Loaded {name}",
 	"undo": "Undo",
 	"box_name_label": "Box name",
-	"box_name_placeholder": "Optional",
+	"box_name_placeholder": "e.g. Core + upgrades",
 	"slots_heading": "Slots",
 	"slots_help": "One slot per card stack. Enter the stack depth in mm.",
 	"slot_placeholder": "Slot {n}",
