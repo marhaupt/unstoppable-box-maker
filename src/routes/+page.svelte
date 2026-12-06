@@ -9,6 +9,7 @@
 	import { superForm } from 'sveltekit-superforms';
 	import { valibotClient } from 'sveltekit-superforms/adapters';
 	import BoxForm from '#lib/components/box/BoxForm.svelte';
+	import VersionDialog from '#lib/components/box/VersionDialog.svelte';
 	import PreviewPanel from '#lib/components/box/PreviewPanel.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { DEFAULT_ADVANCED } from '#lib/box/defaults.js';
@@ -143,6 +144,7 @@
 			>
 				{m.footer_source()}
 			</a>
+			<VersionDialog />
 		</div>
 	</footer>
 </div>

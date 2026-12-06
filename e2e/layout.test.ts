@@ -62,3 +62,16 @@ test('footer links to the source on GitHub in a new tab', async ({ page }) => {
 	await expect(link).toHaveAttribute('target', '_blank');
 	await expect(link).toHaveAttribute('rel', /noopener/);
 });
+
+test('the footer version opens the release list and Escape returns focus to it', async ({
+	page
+}) => {
+	await page.goto('/', { waitUntil: 'networkidle' });
+	const version = page.getByRole('contentinfo').getByRole('button', { name: /^v\d+\.\d+\.\d+$/ });
+	await version.click();
+	const dialog = page.getByRole('dialog');
+	await expect(dialog.getByRole('heading', { name: /^Version 0\.1 · / })).toBeVisible();
+	await page.keyboard.press('Escape');
+	await expect(dialog).toBeHidden();
+	await expect(version).toBeFocused();
+});

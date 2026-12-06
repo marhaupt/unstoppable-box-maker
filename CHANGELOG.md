@@ -12,6 +12,7 @@
 - On a large window the page is a fixed frame: header, footer, preview and download stay in view and only the slot list scrolls.
 - The footer links to the source code on GitHub.
 - Advanced shows a short warning, marks values that differ from the defaults with the default and a reset button, and counts them in its header.
+- The footer shows the version; click it for the features of each release.
 - Shared links show a preview image in social networks and chats.
 
 ### Fixed

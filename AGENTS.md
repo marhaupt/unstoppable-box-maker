@@ -61,6 +61,9 @@ pnpm test         # both
   Fixed / Internal) in the same commit.
 - Before 1.0.0: the `package.json` version is the single source of truth. Each push bumps it (the owner
   picks patch or minor), committed as `version X.Y.Z`. Entries stay under Unreleased; no tags.
+- At each minor release add one message pair (`whatsnew_X_Y_N_title` / `_body`, a few words and one short
+  line) per Functional entry to `messages/en.json` and a `src/lib/whatsnew/releases.ts` entry; the footer
+  version opens that list.
 - From 1.0.0: release with changelog heading `## X.Y — YYYY-MM-DD` and tag `vX.Y.Z`.
 - Never push, tag or deploy without the owner's go-ahead.
 
