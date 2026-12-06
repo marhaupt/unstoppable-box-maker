@@ -26,6 +26,7 @@
 		"test:e2e": "playwright test"
 	},
 	"devDependencies": {
+		"@axe-core/playwright": "^4.14.1",
 		"@eslint/js": "^10.0.1",
 		"@inlang/paraglide-js": "^3.2.2",
 		"@internationalized/date": "^3.12.4",

@@ -56,7 +56,7 @@
 		data-testid="preview"
 		data-ready={built && Scene ? 'true' : 'false'}
 		data-slots={built?.box.slots.length}
-		role="img"
+		role="group"
 		aria-label={m.preview_label()}
 	>
 		{#if Scene && built}
