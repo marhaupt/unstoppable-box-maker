@@ -12,6 +12,16 @@ const n = (title: () => string, body: () => string) => ({ title, body });
 /** Features per release, newest first. Add one entry per minor release (see AGENTS.md). */
 export const RELEASES: Release[] = [
 	{
+		version: '0.2',
+		date: '2026-12-06',
+		notes: [
+			n(m.whatsnew_0_2_1_title, m.whatsnew_0_2_1_body),
+			n(m.whatsnew_0_2_2_title, m.whatsnew_0_2_2_body),
+			n(m.whatsnew_0_2_3_title, m.whatsnew_0_2_3_body),
+			n(m.whatsnew_0_2_4_title, m.whatsnew_0_2_4_body)
+		]
+	},
+	{
 		version: '0.1',
 		date: '2026-12-06',
 		notes: [
