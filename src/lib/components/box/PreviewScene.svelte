@@ -43,7 +43,7 @@
 		};
 	});
 
-	// Label per slot above its opening. Narrow slots show only the number, and neighbours
+	// Label per slot above its opening, on the rim of the end that faces the default camera. Narrow slots show only the number, and neighbours
 	// alternate in height so labels do not sit on top of each other.
 	let labels = $state(true);
 	const NAME_MIN_MM = 20;
@@ -53,13 +53,26 @@
 			const label = {
 				i,
 				x: x + s.depth / 2,
-				z: a.height + 6 + (i % 2) * 9,
+				z: a.height + 4 + (i % 2) * 18,
 				text: s.name && s.depth >= NAME_MIN_MM ? `${i + 1} ${truncate(s.name)}` : `${i + 1}`
 			};
 			x += s.depth + a.wall;
 			return label;
 		});
 	});
+	// Thin leader lines from each label down to the rim of its opening.
+	const leaders = $derived.by(() => {
+		const g = new BufferGeometry();
+		g.setAttribute(
+			'position',
+			new BufferAttribute(
+				new Float32Array(slotLabels.flatMap((l) => [l.x, 0, a.height, l.x, 0, l.z])),
+				3
+			)
+		);
+		return g;
+	});
+	$effect(() => () => leaders.dispose());
 	const truncate = (n: string) => (n.length > 16 ? `${n.slice(0, 16)}…` : n);
 
 	// Colours come from the CSS theme tokens and are re-read when the theme switches.
@@ -154,8 +167,11 @@
 			</T.Mesh>
 		{/if}
 		{#if labels}
+			<T.LineSegments geometry={leaders}>
+				<T.LineBasicMaterial color={colors.edge} />
+			</T.LineSegments>
 			{#each slotLabels as l (l.i)}
-				<T.Group position={[l.x, a.length / 2, l.z]}>
+				<T.Group position={[l.x, 0, l.z]}>
 					<HTML center pointerEvents="none">
 						<span
 							class="border px-1.5 py-0.5 text-xs font-medium whitespace-nowrap tabular-nums {l.i ===
