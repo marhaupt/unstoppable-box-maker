@@ -26,6 +26,7 @@
 - The 3D preview sits on a darker stage floor with 40 px buttons, and from 1280 px wide the readout and the download buttons sit side by side under it; on 1080p and 4K the readout is a single wide strip.
 - Download is a chamfered keycap button, 44 px tall; while the form is invalid the scoreboard turns red and says Last valid size, and the reason appears as text next to the buttons.
 - Dialogs are chamfered panels with one title style and a darker backdrop.
+- The phone bar is a console: the live size next to Download, with Copy link as an icon button.
 
 ### Fixed
 

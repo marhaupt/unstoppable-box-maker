@@ -8,8 +8,9 @@
 	import { writeHash } from '#lib/box/hash.js';
 	import type { Box } from '#lib/box/types.js';
 	import { m } from '#lib/paraglide/messages.js';
+	import SizeDigits from './SizeDigits.svelte';
 
-	let { box }: { box: Box | null } = $props();
+	let { box, fallback }: { box: Box | null; fallback: Box } = $props();
 
 	const download = async () => {
 		if (!box) return;
@@ -49,14 +50,37 @@
 <div
 	class="flex gap-2 noapp:fixed noapp:inset-x-0 noapp:bottom-0 noapp:z-20 noapp:border-t noapp:bg-card noapp:p-3 noapp:pb-[max(0.75rem,env(safe-area-inset-bottom))]"
 >
+	<!-- Console bar: the live size (the header band is not shown here) beside the actions. -->
+	<p
+		class="scoreboard-band chamfer-edge min-w-0 flex-1 px-3 py-1 [--b:1px] [--c:6px] app:hidden"
+		data-stale={!box}
+	>
+		<span
+			class="size-caption block text-[0.625rem] leading-4 font-semibold tracking-[0.04em] uppercase opacity-80"
+		>
+			{box ? m.size_label() : m.size_stale()}
+		</span>
+		<SizeDigits
+			box={fallback}
+			testid="size-mm-bar"
+			class="block text-[clamp(1rem,calc(12.3vw-30px),1.5rem)] leading-6 whitespace-nowrap"
+		/>
+	</p>
 	<!-- The wrapper draws the focus ring of the clipped (chamfered) button. -->
-	<span class="chamfer-focus inline-flex noapp:flex-1">
-		<Button type="button" size="lg" class="noapp:w-full" disabled={!box} onclick={download}>
-			<DownloadIcon />{m.download()}
+	<span class="chamfer-focus inline-flex">
+		<Button type="button" size="lg" class="noapp:h-full" disabled={!box} onclick={download}>
+			<DownloadIcon class="max-sm:hidden" />{m.download()}
 		</Button>
 	</span>
-	<Button type="button" size="lg" variant="outline" disabled={!box} onclick={copyLink}>
-		<LinkIcon />{m.copy_link()}
+	<Button
+		type="button"
+		size="lg"
+		variant="outline"
+		class="max-sm:w-11 max-sm:px-0 noapp:h-auto"
+		disabled={!box}
+		onclick={copyLink}
+	>
+		<LinkIcon /><span class="max-sm:sr-only">{m.copy_link()}</span>
 	</Button>
 </div>
 <!-- The reason for a disabled button is text, not a hover tooltip; it shares the cell with the supports note. -->

@@ -2,7 +2,7 @@
 	import TriangleAlertIcon from '@lucide/svelte/icons/triangle-alert';
 	import { WIDTH_WARNING_MM } from '#lib/box/schema.js';
 	import { boxSize, formatInches } from '#lib/box/format.js';
-	import SizeDigits from './SizeDigits.svelte';
+
 	import { filamentEstimate } from '#lib/box/filament.js';
 	import type { Box } from '#lib/box/types.js';
 	import { m } from '#lib/paraglide/messages.js';
@@ -18,16 +18,6 @@
 	class="scoreboard chamfer-edge flex h-full flex-col px-4 py-3 app:min-[1920px]:flex-row app:min-[1920px]:flex-wrap app:min-[1920px]:items-baseline app:min-[1920px]:gap-x-10"
 	data-stale={stale}
 >
-	<!-- Below the app layout the header band is hidden, so the size is shown here. -->
-	<div class="app:hidden">
-		<p class="size-caption text-xs font-semibold tracking-[0.08em] uppercase opacity-80">
-			{stale ? m.size_stale() : m.size_label()}
-		</p>
-		<p class="text-4xl leading-none">
-			<SizeDigits {box} testid="size-mm-stack" />
-			<span class="font-heading text-xl font-semibold opacity-75">{m.unit_mm()}</span>
-		</p>
-	</div>
 	<p class="scoreboard-dim text-sm tabular-nums" title={m.size_inches_note()} data-testid="size-in">
 		{m.size_inches({
 			w: formatInches(size[0]),

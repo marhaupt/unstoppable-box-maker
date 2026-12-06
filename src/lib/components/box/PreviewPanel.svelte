@@ -84,7 +84,7 @@
 			<Readout box={fallback} volume={built?.mesh.volume} stale={!box} />
 		</div>
 		<div class="flex min-w-0 flex-col app:min-[1280px]:w-[clamp(20rem,40%,32rem)]">
-			<Actions {box} />
+			<Actions {box} {fallback} />
 		</div>
 	</div>
 </div>
