@@ -31,6 +31,28 @@ test('readout estimates filament from the mesh', async ({ page }) => {
 	);
 });
 
+test('the readout keeps its height from first paint to the loaded preview', async ({ page }) => {
+	await page.addInitScript(() =>
+		document.addEventListener('DOMContentLoaded', () => {
+			const el = document.querySelector('.scoreboard');
+			(window as unknown as { firstHeight: number }).firstHeight =
+				el?.getBoundingClientRect().height ?? -1;
+		})
+	);
+	await page.goto('/', { waitUntil: 'domcontentloaded' });
+	await expect(page.getByTestId('preview')).toHaveAttribute('data-ready', 'true');
+	await expect(page.getByTestId('filament')).toHaveText(/≈ \d+ g PLA/);
+	const first = await page.evaluate(
+		() => (window as unknown as { firstHeight: number }).firstHeight
+	);
+	const last = await page
+		.locator('.scoreboard')
+		.evaluate((el) => el.getBoundingClientRect().height);
+	expect(first).toBeGreaterThan(0);
+	// 1 px of slack: the heading font may swap in between; a missing filament block would be ~37 px.
+	expect(Math.abs(last - first)).toBeLessThanOrEqual(1);
+});
+
 test('slot labels show number and name as text and can be hidden', async ({ page }) => {
 	await page.goto('/', { waitUntil: 'networkidle' });
 	const preview = page.getByTestId('preview');

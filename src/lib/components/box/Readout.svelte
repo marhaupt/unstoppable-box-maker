@@ -9,6 +9,8 @@
 	let { box, volume, stale = false }: { box: Box; volume?: number; stale?: boolean } = $props();
 	const filament = $derived(volume === undefined ? null : filamentEstimate(volume));
 	const size = $derived(boxSize(box));
+	const skeleton =
+		'inline-block h-[1em] rounded-sm bg-white/15 align-middle motion-safe:animate-pulse';
 	const text = $derived(size.map(formatMm).join(' × '));
 </script>
 
@@ -31,12 +33,21 @@
 			h: formatInches(size[2])
 		})}
 	</p>
-	{#if filament}
-		<p class="scoreboard-dim text-sm tabular-nums" data-testid="filament">
+	<!-- Both lines are always there so the readout keeps its height while the first mesh builds. -->
+	<p class="scoreboard-dim text-sm tabular-nums" data-testid="filament">
+		{#if filament}
 			{m.filament_estimate({ g: Math.round(filament.grams), m: filament.meters.toFixed(1) })}
-		</p>
-		<p class="scoreboard-dim text-xs">{m.filament_note()}</p>
-	{/if}
+		{:else}
+			<span class={skeleton + ' w-56'} aria-hidden="true"></span>
+		{/if}
+	</p>
+	<p class="scoreboard-dim text-xs">
+		{#if filament}
+			{m.filament_note()}
+		{:else}
+			<span class={skeleton + ' w-72 max-w-full'} aria-hidden="true"></span>
+		{/if}
+	</p>
 </div>
 {#if size[0] > WIDTH_WARNING_MM}
 	<p class="mt-2 flex items-start gap-2 text-sm text-warning" role="status">
