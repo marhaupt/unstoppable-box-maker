@@ -27,6 +27,7 @@
 - Download is a chamfered keycap button, 44 px tall; while the form is invalid the scoreboard turns red and says Last valid size, and the reason appears as text next to the buttons.
 - Dialogs are chamfered panels with one title style and a darker backdrop.
 - The phone bar is a console: the live size next to Download, with Copy link as an icon button.
+- The share preview image and the README screenshot show the new look.
 
 ### Fixed
 
