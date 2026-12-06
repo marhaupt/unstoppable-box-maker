@@ -47,3 +47,4 @@
 - The accessibility test no longer fails at random: dark-theme hint text on a highlighted slot row had too little contrast, and the scan only passed while the row colour was still fading in.
 - Scaffold the SvelteKit app, tooling, docs and shared box types.
 - The share image and README screenshot show the new name and header.
+- The design review of 2026-12-06 (findings, two directions, implementation plan) is kept in docs/design.
