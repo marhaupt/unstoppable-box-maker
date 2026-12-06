@@ -127,6 +127,18 @@ The decoded hash is untrusted input.
 - Numbers clamped or rejected; control characters stripped from names.
 - Names are rendered only as text (never `{@html}`); the download filename is sanitised.
 
+### Headers
+
+- `vercel.json` sends `Content-Security-Policy: frame-ancestors 'none'`, `X-Frame-Options: DENY`,
+  `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin` and a
+  `Permissions-Policy` denying camera, microphone and geolocation.
+- The strict CSP is `kit.csp` in `vite.config.ts` (hash mode; the pages are prerendered, so it is a
+  `<meta>` tag): `default-src 'none'`, scripts `'self'` + `'wasm-unsafe-eval'` (manifold WASM) + hashes,
+  styles `'self'` + hash (+ `style-src-attr 'unsafe-inline'` for style attributes), images `self data: blob:`,
+  fonts and connections `'self'`, `object-src 'none'`, `base-uri 'none'`. No blob workers needed.
+- `e2e/csp.test.ts` loads the build, renders the preview, downloads and asserts no CSP violations. When a
+  dependency update changes an inline script or style it fails and prints the new hash.
+
 ## Output and UX
 
 - Live 3D preview updating with parameters.

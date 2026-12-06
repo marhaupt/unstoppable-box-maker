@@ -16,7 +16,31 @@ export default defineConfig({
 				runes: ({ filename }) =>
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
-			adapter: adapter()
+			adapter: adapter(),
+			// Hashes for the inline hydration script and styles; written into a <meta> tag because the
+			// pages are prerendered. frame-ancestors and the other headers are in vercel.json.
+			csp: {
+				mode: 'hash',
+				directives: {
+					'default-src': ['none'],
+					// The two hashes are mode-watcher's inline theme script and svelte-sonner's injected
+					// style; e2e/csp.test.ts fails with the new hash when a dependency update changes them.
+					'script-src': [
+						'self',
+						'wasm-unsafe-eval',
+						'sha256-Cr3r+iKjDTUxJaxM3r/Iq0ow6clOB9AqoT6j0wMFMIM='
+					],
+					'style-src': ['self', 'sha256-OWM7eqRFZQb+Ir51EYZz6GAUUG4Oy2fNwCWX0peasbE='],
+					'style-src-attr': ['unsafe-inline'],
+					'img-src': ['self', 'data:', 'blob:'],
+					'font-src': ['self'],
+					'connect-src': ['self'],
+					'manifest-src': ['self'],
+					'base-uri': ['none'],
+					'form-action': ['self'],
+					'object-src': ['none']
+				}
+			}
 		}),
 
 		paraglideVitePlugin({
