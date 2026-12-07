@@ -175,3 +175,15 @@ for (const width of [360, 390, 768]) {
 		expect(row2).toBeGreaterThanOrEqual(row1.y + row1.height);
 	});
 }
+
+test('the skip link moves focus to the form without touching the box link', async ({ page }) => {
+	await page.goto('/', { waitUntil: 'networkidle' });
+	const before = page.url();
+	await page.keyboard.press('Tab');
+	const skip = page.getByRole('link', { name: 'Skip to the form' });
+	await expect(skip).toBeFocused();
+	await page.keyboard.press('Enter');
+	await expect(page.locator('#form :focus')).toHaveCount(1);
+	expect(page.url()).toBe(before);
+	await expect(page.getByText('This link could not be read', { exact: false })).toHaveCount(0);
+});

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- The "Skip to the form" link moves keyboard focus to the form and no longer replaces the box link.
+
 ## 1.0 — 2026-12-06
 
 ### Functional

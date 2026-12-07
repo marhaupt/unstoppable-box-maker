@@ -106,8 +106,13 @@
 	<meta name="twitter:image" content={`${SITE_URL}/og.png`} />
 </svelte:head>
 
+<!-- The hash holds the box, so the skip link moves focus itself instead of changing location.hash. -->
 <a
 	href="#form"
+	onclick={(e) => {
+		e.preventDefault();
+		document.querySelector<HTMLElement>('#form :is(button, input, select)')?.focus();
+	}}
 	class="fixed top-2 left-2 z-50 -translate-y-20 bg-primary px-3 py-2 font-medium text-primary-foreground focus:translate-y-0"
 >
 	{m.skip_to_form()}
