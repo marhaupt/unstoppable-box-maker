@@ -1,5 +1,9 @@
 {
 	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"whatsnew_1_1_1_title": "Cut-outs that fit",
+	"whatsnew_1_1_1_body": "Change the box length or height and the cut-outs resize to match.",
+	"whatsnew_1_1_2_title": "Class and race cards",
+	"whatsnew_1_1_2_body": "A ready box for the smaller Dungeon Crawler Carl class and race cards.",
 	"whatsnew_1_0_1_title": "Presets for Unstoppable games",
 	"whatsnew_1_0_1_body": "Start from boxes measured for Unstoppable and Dungeon Crawler Carl: Unstoppable.",
 	"whatsnew_1_0_2_title": "A slot for every stack",
