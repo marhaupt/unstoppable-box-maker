@@ -2,10 +2,6 @@
 
 ## Unreleased
 
-### Fixed
-
-- A preset's own sizes no longer show as changed in Advanced.
-
 ## 1.1 — 2026-12-08
 
 ### Functional
@@ -13,6 +9,10 @@
 - The Inserts list links to the Dungeon Crawler Carl: Unstoppable expansions insert on MakerWorld.
 - Cut-outs resize automatically with the box length and height; switch Auto cut-outs off to set them by hand; boxes down to about 42 mm high and 34 mm long keep their cut-outs.
 - New preset for the Dungeon Crawler Carl: Unstoppable class and race cards box.
+
+### Fixed
+
+- A preset's own sizes no longer show as changed in Advanced.
 
 ## 1.0 — 2026-12-06
 
