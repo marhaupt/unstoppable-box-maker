@@ -28,4 +28,6 @@ export type Box = {
 	name: string;
 	slots: Slot[];
 	advanced: Advanced;
+	/** Id of the loaded preset (`<game>/<preset>`): the baseline of Advanced's "changed" marks. */
+	preset?: string;
 };

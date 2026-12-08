@@ -1,6 +1,7 @@
 import * as v from 'valibot';
 import { CUTOUT_KEYS } from './cutouts';
 import { DEFAULT_ADVANCED } from './defaults';
+import { PRESET_IDS } from '../presets/presets';
 import { BoxSchema } from './schema';
 import type { Advanced, Box } from './types';
 
@@ -64,6 +65,7 @@ export const encodeBox = async (box: Box): Promise<string> => {
 	}
 	const compact = {
 		...(box.name && { n: box.name }),
+		...(box.preset && { p: box.preset }),
 		s: box.slots.map((s) => (s.name ? [s.depth, s.name] : s.depth)),
 		...(Object.keys(a).length && { a })
 	};
@@ -120,7 +122,9 @@ export const decodeBox = async (hash: string): Promise<DecodeResult> => {
 					? { depth: (e as unknown[])[0], name: (e as unknown[])[1] ?? '' }
 					: { depth: e, name: '' }
 			),
-			advanced
+			advanced,
+			// Untrusted: only an exact preset id counts, anything else means no preset baseline.
+			preset: typeof raw.p === 'string' && PRESET_IDS.includes(raw.p) ? raw.p : undefined
 		});
 		return parsed.success ? { ok: true, box: parsed.output } : { ok: false, reason: 'invalid' };
 	} catch {

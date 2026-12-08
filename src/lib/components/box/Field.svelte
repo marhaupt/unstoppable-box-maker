@@ -64,7 +64,7 @@
 	const changed = $derived(defaultValue !== undefined && isChanged($value, defaultValue));
 	const reset = () => {
 		typing = null;
-		$value = defaultValue as never;
+		$value = defaultValue;
 	};
 	const type = (e: Event & { currentTarget: HTMLInputElement }) => {
 		typing = e.currentTarget.value;

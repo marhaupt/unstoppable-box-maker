@@ -132,12 +132,22 @@ only for checking the fit in a game box.
 `#v1.<payload>`, payload = base64url (no padding) of deflate-raw of compact JSON:
 
 ```json
-{ "n": "Box name", "s": [8.5, [5.5, "Slot name"]], "a": { "wall": 2 } }
+{
+	"n": "Box name",
+	"p": "dcc-unstoppable/class-race",
+	"s": [8.5, [5.5, "Slot name"]],
+	"a": { "wall": 2 }
+}
 ```
 
 - `n` box name, omitted when empty.
+- `p` id of the loaded preset (`<game id>/<preset id>`), omitted when none. It is the baseline of Advanced's
+  "changed" marks, badge and resets: the preset's own advanced values (else the global defaults), with auto
+  cut-outs computed for the current size. Untrusted: accepted only on an exact match with an existing preset
+  id; anything else (unknown, wrong type, `__proto__`) means no preset, never an error. Loading another
+  preset replaces it; editing slots or the name keeps it. Old links without `p` use the defaults.
 - `s` slots in order: a bare number is the depth in mm (unnamed slot), `[depth, name]` a named one.
-- `a` only the advanced fields that differ from the defaults, by their field names; omitted when none.
+- `a` only the advanced fields that differ from the global defaults (not from the preset), by their field names; omitted when none.
   `window` is a boolean (`false` = no bottom cut-out); a link without it means it is on.
   `autoCutouts` is a boolean, written only as `false`; while it is on the cut-out fields are derived and
   not written. A link without `autoCutouts` that carries any cut-out field (older links) decodes as

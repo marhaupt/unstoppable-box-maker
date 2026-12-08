@@ -130,3 +130,39 @@ test('the bottom cut-out switch hides its fields and the supports note, and surv
 	await expect(height).toHaveValue('17.6');
 	await expect(note).toBeVisible();
 });
+
+test('a loaded preset is the baseline of the changed marks', async ({ page }) => {
+	await page.goto('/', { waitUntil: 'networkidle' });
+	const pick = async (name: string) => {
+		await page.getByRole('combobox', { name: 'Preset' }).click();
+		await page.getByRole('option', { name, exact: true }).click();
+	};
+	const header = page.getByRole('button', { name: /^Advanced/ });
+	const length = page.getByLabel('Length', { exact: true });
+
+	await pick('Class + race');
+	await expect(page.getByTestId('size-mm')).toContainText('97.0 × 57.8 × 71.8');
+	if ((await header.getAttribute('aria-expanded')) !== 'true') await header.click();
+	await expect(header).not.toContainText('changed');
+	await expect(length).not.toHaveClass(/border-edge/);
+	await expect(page.getByText(/^Default /)).toHaveCount(0);
+
+	await length.fill('60');
+	await expect(header).toContainText('1 changed');
+	await expect(page.getByText('Default 57.8')).toBeVisible();
+	await page.getByRole('button', { name: 'Reset Length to default' }).click();
+	await expect(length).toHaveValue('57.8');
+	await expect(header).not.toContainText('changed');
+
+	await expect.poll(() => new URL(page.url()).hash).not.toBe('');
+	await page.reload({ waitUntil: 'networkidle' });
+	await expect(length).toHaveValue('57.8');
+	await expect(header).not.toContainText('changed');
+
+	await pick('Floor 1');
+	await expect(length).toHaveValue('102.0');
+	await expect(header).not.toContainText('changed');
+	await length.fill('57.8');
+	await expect(header).toContainText('1 changed');
+	await expect(page.getByText('Default 102.0')).toBeVisible();
+});

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- A preset's own sizes no longer show as changed in Advanced.
+
 ## 1.1 — 2026-12-08
 
 ### Functional

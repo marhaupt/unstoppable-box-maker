@@ -12,10 +12,10 @@
 	import * as v from 'valibot';
 	import { ADVANCED_LIMITS, AdvancedSchema } from '#lib/box/schema.js';
 	import { changedKeys } from '#lib/box/changed.js';
-	import { CUTOUT_KEYS, advancedDefaults, autoCutouts } from '#lib/box/cutouts.js';
-	import { DEFAULT_ADVANCED } from '#lib/box/defaults.js';
+	import { CUTOUT_KEYS, advancedDefaults, autoCutouts, resolveAdvanced } from '#lib/box/cutouts.js';
 	import type { AdvancedNumberKey, Box } from '#lib/box/types.js';
 	import { m } from '#lib/paraglide/messages.js';
+	import { baselineFor } from '#lib/presets/presets.js';
 	import Field from './Field.svelte';
 
 	let { sf, open = $bindable(false) }: { sf: SuperForm<Box>; open: boolean } = $props();
@@ -50,8 +50,10 @@
 		$form.advanced = a;
 	};
 
-	const changed = $derived(changedKeys($form.advanced).length);
-	const defaults = $derived(advancedDefaults($form.advanced));
+	// The loaded preset's values (else the global defaults) are what "changed" compares with.
+	const base = $derived(baselineFor($form.preset));
+	const changed = $derived(changedKeys($form.advanced, base).length);
+	const defaults = $derived(advancedDefaults($form.advanced, base));
 	const auto = $derived($form.advanced.autoCutouts);
 	const tooSmall = $derived(auto && autoCutouts($form.advanced) === null);
 	// In auto mode the fields hold the computed values (the schema output already does).
@@ -186,7 +188,7 @@
 		<Button
 			type="button"
 			variant="outline"
-			onclick={() => ($form.advanced = { ...DEFAULT_ADVANCED })}
+			onclick={() => ($form.advanced = resolveAdvanced(base))}
 		>
 			{m.advanced_reset()}
 		</Button>

@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 import { changedKeys } from './changed';
 import { resolveAdvanced } from './cutouts';
 import { DEFAULT_ADVANCED } from './defaults';
+import { baselineFor, GAMES, presetToBox } from '../presets/presets';
 
 it('changedKeys counts the window switch as one changed value', () => {
 	expect(changedKeys({ ...DEFAULT_ADVANCED, window: false })).toEqual(['window']);
@@ -29,4 +30,18 @@ it('cut-outs are compared with the computed values, not the static ones', () => 
 		'autoCutouts',
 		'cutoutWidth'
 	]);
+});
+
+it('a loaded preset is the baseline: its own values are not changes', () => {
+	const game = GAMES[0];
+	const preset = game.presets.find((p) => p.id === 'class-race')!;
+	const box = presetToBox(game, preset);
+	const base = baselineFor(box.preset);
+	expect(base.length).toBe(57.8);
+	expect(changedKeys(box.advanced)).toEqual(['length']); // against the global defaults
+	expect(changedKeys(box.advanced, base)).toEqual([]);
+	expect(changedKeys(resolveAdvanced({ ...box.advanced, length: 60 }), base)).toEqual(['length']);
+	// no / unknown preset: the global defaults
+	expect(baselineFor(undefined)).toBe(DEFAULT_ADVANCED);
+	expect(baselineFor('nope/nope')).toBe(DEFAULT_ADVANCED);
 });

@@ -27,10 +27,14 @@
 	import { GAMES, presetToBox } from '#lib/presets/presets.js';
 
 	const game = GAMES.find((g) => g.id === 'dcc-unstoppable')!;
-	const defaultBox: Box = presetToBox(
-		game,
-		game.presets.find((p) => p.id === 'floor-1')!
-	);
+	// Floor 1 has no overrides, so the default box carries no preset (and no `p` in the URL).
+	const defaultBox: Box = {
+		...presetToBox(
+			game,
+			game.presets.find((p) => p.id === 'floor-1')!
+		),
+		preset: undefined
+	};
 
 	const sf = superForm<Box>(defaultBox, {
 		SPA: true,

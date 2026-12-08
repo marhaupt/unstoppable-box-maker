@@ -36,7 +36,7 @@ pnpm dev
 
 ## Add a game or preset
 
-1. Append one object to `GAMES` in `src/lib/presets/presets.ts` (see the comment at the top of the file). A preset may carry an optional `advanced` override (length, cut-outs).
+1. Append one object to `GAMES` in `src/lib/presets/presets.ts` (see the comment at the top of the file). A preset may carry an optional `advanced` override (length, cut-outs, `autoCutouts`, which is true unless the preset says otherwise); Advanced's "changed" marks compare with these values.
 2. Measure each stack of cards with a caliper, in mm with one decimal. Depths are the stack thickness, so
    measure the cards sleeved if you play sleeved.
 3. Run `pnpm test:unit`; it validates every preset against the box schema.

@@ -227,6 +227,21 @@ describe('untrusted values', () => {
 });
 
 describe('hostile hashes', () => {
+	it('round-trips the preset id and ignores unknown or garbage ones', async () => {
+		const id = 'dcc-unstoppable/class-race';
+		const box = { ...base, preset: id };
+		expect(await inflate(await encodeBox(box))).toMatchObject({ p: id });
+		expect(await inflate(await encodeBox(base))).not.toHaveProperty('p');
+		const r = await decodeBox(await encodeBox(box));
+		expect(r.ok && r.box.preset).toBe(id);
+		for (const p of ['x'.repeat(10_000), 'nope/nope', {}, ['a'], 5, null, '__proto__']) {
+			const r = await decodeBox(await deflate(JSON.stringify({ s: [5], p })));
+			expect(r.ok && r.box.preset).toBeUndefined();
+			expect(r.ok).toBe(true);
+		}
+		const raw = await decodeBox(await deflate('{"s":[5],"p":{"__proto__":{"x":1}}}'));
+		expect(raw.ok && raw.box.preset).toBeUndefined();
+	});
 	it('rejects zip bombs', async () => {
 		const r = await decodeBox(await deflate('{"s":[5],"n":"' + 'a'.repeat(1_000_000) + '"}'));
 		expect(r).toEqual({ ok: false, reason: 'too-big' });

@@ -1,4 +1,5 @@
 import * as v from 'valibot';
+import { PRESET_IDS } from '../presets/presets';
 import { resolveAdvanced } from './cutouts';
 import type { AdvancedNumberKey } from './types';
 
@@ -162,5 +163,6 @@ export const BoxSchema = v.object({
 		v.minLength(1, 'err_slots_count'),
 		v.maxLength(MAX_SLOTS, 'err_slots_count')
 	),
-	advanced: AdvancedSchema
+	advanced: AdvancedSchema,
+	preset: v.optional(v.picklist(PRESET_IDS, 'err_invalid'))
 });

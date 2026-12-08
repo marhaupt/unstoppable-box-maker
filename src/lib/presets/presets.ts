@@ -5,6 +5,8 @@ import type { Advanced, Box } from '../box/types';
 // To add a game or expansion: append ONE object to GAMES below. Ids are kebab-case and unique;
 // `short` prefixes box names; depths are card-stack thicknesses measured in mm; slot names are optional.
 // A preset may set `advanced` (e.g. a different length or hand-sized cut-outs); it overrides the defaults.
+// `autoCutouts` is part of it and defaults to true: set `autoCutouts: false` plus the cut-out sizes for hand-sized ones.
+// Advanced compares with these values (not the global defaults) for its "changed" marks and resets.
 
 export interface Preset {
 	id: string;
@@ -120,9 +122,26 @@ export const GAMES: Game[] = [
 	}
 ];
 
+/** Ids as `<game>/<preset>`, the value of the picker and of the `p` key in the URL. */
+const ALL = GAMES.flatMap((g) => g.presets.map((p) => ({ id: `${g.id}/${p.id}`, preset: p })));
+export const PRESET_IDS = ALL.map((x) => x.id);
+
+/** The advanced values a preset starts from (unresolved: auto cut-outs follow the current size). */
+export const presetAdvanced = (preset: Preset): Advanced => ({
+	...DEFAULT_ADVANCED,
+	...preset.advanced
+});
+
+/** Baseline for Advanced: the loaded preset's values, or the global defaults without (or with an unknown) preset. */
+export const baselineFor = (id: string | undefined): Advanced => {
+	const found = ALL.find((x) => x.id === id);
+	return found ? presetAdvanced(found.preset) : DEFAULT_ADVANCED;
+};
+
 export const presetToBox = (game: Game, preset: Preset): Box => ({
 	name: `${game.short} – ${preset.name}`,
 	slots: preset.slots.map((s) => ({ name: s.name ?? '', depth: s.depth })),
 	// resolve auto cut-outs so a preset with another length gets its derived sizes right away
-	advanced: resolveAdvanced({ ...DEFAULT_ADVANCED, ...preset.advanced })
+	advanced: resolveAdvanced(presetAdvanced(preset)),
+	preset: `${game.id}/${preset.id}`
 });

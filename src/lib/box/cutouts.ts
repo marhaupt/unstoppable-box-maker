@@ -74,8 +74,8 @@ const DEFAULT_ADVANCED_CUTOUTS = Object.fromEntries(
 export const resolveAdvanced = (a: Advanced): Advanced =>
 	a.autoCutouts ? { ...a, ...(autoCutouts(a) ?? NO_CUTOUTS) } : a;
 
-/** Defaults for the "changed" marks and resets: the cut-outs follow the box size. */
-export const advancedDefaults = (a: Advanced): Advanced => ({
-	...DEFAULT_ADVANCED,
-	...(autoCutouts(a) ?? NO_CUTOUTS)
+/** Baseline for the "changed" marks and resets: `base` (the loaded preset), with auto cut-outs following the box size. */
+export const advancedDefaults = (a: Advanced, base: Advanced = DEFAULT_ADVANCED): Advanced => ({
+	...base,
+	...(base.autoCutouts ? (autoCutouts(a) ?? NO_CUTOUTS) : {})
 });
