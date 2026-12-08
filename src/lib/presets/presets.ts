@@ -1,13 +1,16 @@
 import { DEFAULT_ADVANCED } from '../box/defaults';
-import type { Box } from '../box/types';
+import { resolveAdvanced } from '../box/cutouts';
+import type { Advanced, Box } from '../box/types';
 
 // To add a game or expansion: append ONE object to GAMES below. Ids are kebab-case and unique;
 // `short` prefixes box names; depths are card-stack thicknesses measured in mm; slot names are optional.
+// A preset may set `advanced` (e.g. a different length or hand-sized cut-outs); it overrides the defaults.
 
 export interface Preset {
 	id: string;
 	name: string;
 	slots: { depth: number; name?: string }[];
+	advanced?: Partial<Advanced>;
 }
 export interface Game {
 	id: string;
@@ -34,6 +37,17 @@ export const GAMES: Game[] = [
 					['Starting 1', 8.5],
 					['Starting 2', 8.5]
 				])
+			},
+			{
+				id: 'class-race',
+				name: 'Class + race',
+				slots: named([
+					['Class', 12.0],
+					['Race', 12.0],
+					['Spare', 32.5],
+					['Spare', 32.5]
+				]),
+				advanced: { length: 57.8 }
 			},
 			{
 				id: 'core-upgrades',
@@ -109,5 +123,6 @@ export const GAMES: Game[] = [
 export const presetToBox = (game: Game, preset: Preset): Box => ({
 	name: `${game.short} – ${preset.name}`,
 	slots: preset.slots.map((s) => ({ name: s.name ?? '', depth: s.depth })),
-	advanced: { ...DEFAULT_ADVANCED }
+	// resolve auto cut-outs so a preset with another length gets its derived sizes right away
+	advanced: resolveAdvanced({ ...DEFAULT_ADVANCED, ...preset.advanced })
 });

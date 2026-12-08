@@ -1,25 +1,33 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { DEFAULT_ADVANCED, boxWidth } from '#lib/box/defaults.js';
-import type { Box } from '#lib/box/types.js';
+import type { Advanced, Box } from '#lib/box/types.js';
 import { buildBoxMesh } from './box';
 import { getManifold } from './manifold';
 import { toBinaryStl } from './stl';
 import { parseBinaryStl } from './stl-test-utils';
 
-const REFS: [string, number, number, number[]][] = [
+const REFS: [string, number, number, number[], Partial<Advanced>?][] = [
 	['CHARACTERS+STARTING', 752, 79275.2, [5.5, 5.5, 5.5, 5.5, 5.5, 5.5, 10.6, 8.5, 8.5]],
 	['CORE+UPGRADES', 752, 84777.8, [8.5, 10.5, 9.0, 8.5, 8.6, 6.3, 17.9, 8.1, 2.4]],
 	['FLOOR_1', 220, 22641.9, [10.0, 4.2]],
 	['FLOOR_2', 220, 23014.5, [8.1, 7.4]],
 	['FLOOR_3', 220, 24676.7, [10.0, 11.3]],
-	['FLOOR_4', 220, 22641.9, [10.7, 3.5]]
+	['FLOOR_4', 220, 22641.9, [10.7, 3.5]],
+	[
+		'CLASS+RACE',
+		372,
+		44320,
+		[12, 12, 32.5, 32.5],
+		// the Fusion model's hand-sized cut-outs; the preset itself uses auto cut-outs
+		{ length: 57.8, autoCutouts: false, cutoutWidth: 30, windowWidth: 30 }
+	]
 ];
 
-const mkBox = (depths: number[]): Box => ({
+const mkBox = (depths: number[], advanced: Partial<Advanced> = {}): Box => ({
 	name: '',
 	slots: depths.map((depth) => ({ name: '', depth })),
-	advanced: DEFAULT_ADVANCED
+	advanced: { ...DEFAULT_ADVANCED, ...advanced }
 });
 
 function bbox(pos: ArrayLike<number>) {
@@ -54,9 +62,9 @@ async function loadRef(name: string) {
 	return { m: new Manifold(mesh), count, verts };
 }
 
-it.each(REFS)('%s matches the Fusion reference', async (name, tris, vol, depths) => {
+it.each(REFS)('%s matches the Fusion reference', async (name, tris, vol, depths, advanced) => {
 	const { Manifold } = await getManifold();
-	const box = mkBox(depths);
+	const box = mkBox(depths, advanced);
 	const ours = await buildBoxMesh(box);
 	const ref = await loadRef(name);
 	expect(ref.count).toBe(tris);

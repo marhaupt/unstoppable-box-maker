@@ -103,3 +103,14 @@ test('a box too small for cut-outs shows a notice and still downloads', async ({
 	await expect(page.getByText('Box too small for cut-outs.')).toHaveCount(0);
 	await expect(label(page, 'Finger cut-out width')).toHaveValue('63.28');
 });
+
+test('the Class + race preset sizes its cut-outs automatically', async ({ page }) => {
+	await page.goto('/', { waitUntil: 'networkidle' });
+	await page.getByRole('combobox', { name: 'Preset' }).click();
+	await page.getByRole('option', { name: 'Class + race' }).click();
+	await expect(page.getByTestId('size-mm')).toContainText('97.0 × 57.8 × 71.8');
+	const header = page.getByRole('button', { name: /^Advanced/ });
+	if ((await header.getAttribute('aria-expanded')) !== 'true') await header.click();
+	await expect(auto(page)).toBeChecked();
+	await expect(label(page, 'Finger cut-out width')).toHaveValue('28.76');
+});
