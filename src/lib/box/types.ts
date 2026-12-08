@@ -8,6 +8,8 @@ export type Advanced = {
 	floor: number;
 	length: number;
 	height: number;
+	/** Cut-out sizes follow length, height and floor; off: the fields below are the user's. */
+	autoCutouts: boolean;
 	cutoutDepth: number;
 	cutoutWidth: number;
 	cutoutChamfer: number;
@@ -20,7 +22,7 @@ export type Advanced = {
 };
 
 /** The numeric (mm) advanced fields. */
-export type AdvancedNumberKey = Exclude<keyof Advanced, 'window'>;
+export type AdvancedNumberKey = Exclude<keyof Advanced, 'window' | 'autoCutouts'>;
 
 export type Box = {
 	name: string;

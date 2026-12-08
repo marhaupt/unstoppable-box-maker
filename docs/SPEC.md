@@ -64,6 +64,25 @@ The bottom cut-out has an on/off switch (Advanced, default on). Off: the floor i
 fields keep their values but are hidden and ignored (no geometry, no cross-field checks), and the
 supports note is hidden. The finger cut-out has no switch (its 0 size still disables it).
 
+### Automatic cut-outs
+
+Advanced has an "Auto cut-outs" switch under Length / Height (default on). On, the cut-out fields are
+computed from length L, height H and floor f and shown read-only (`readonly`, still focusable, no
+resets); the schema resolves them first (`resolveAdvanced`), so preview, STL, URL and form agree. Off,
+the fields are editable and start from the computed values; turning it on again discards edits. The
+"changed" marks and resets compare cut-outs with the computed values, not the static ones. The bottom
+cut-out switch works in both modes.
+
+- Bottom cut-out height `wh = 16 + f` (17.6 for f = 1.6).
+- Finger cut-out depth `d = min(38, H - wh - 16.2)` (16.2 mm of material between the two cut-outs).
+- Chamfer `c` = the largest of 8, 6, 4, 2 with, for end offset `o = max(2.42 * c, c + 6)` (the `c + 6`
+  keeps 6 mm of top-edge material at each end; it only applies to c = 4 and 2, so 8 and 6 give 19.36 and
+  14.52) and `w = L - 2 * o`: `w - 2c >= 14`, `c <= d / 4`, `c <= wh / 2`. All four chamfers occur.
+- Result: finger width = bottom width = `w`, all four chamfers = `c`, rounded to 0.01. L = 102, H = 71.8,
+  f = 1.6 gives exactly the defaults (63.28, 38, 8, 17.6).
+- No `c` fits (e.g. H = 40 or L = 30; with f = 1.6 the smallest box with cut-outs is H = 41.8, L = 34): every cut-out size is 0, which the schema and geometry treat as
+  "no cut-out" (plain box, bottom cut-out too), and Advanced shows "Box too small for cut-outs."
+
 ## Input
 
 - Only slot depths in mm (never card counts: sleeves, double-sleeving etc. make counts useless).
@@ -120,6 +139,9 @@ only for checking the fit in a game box.
 - `s` slots in order: a bare number is the depth in mm (unnamed slot), `[depth, name]` a named one.
 - `a` only the advanced fields that differ from the defaults, by their field names; omitted when none.
   `window` is a boolean (`false` = no bottom cut-out); a link without it means it is on.
+  `autoCutouts` is a boolean, written only as `false`; while it is on the cut-out fields are derived and
+  not written. A link without `autoCutouts` that carries any cut-out field (older links) decodes as
+  `autoCutouts: false` with those values kept; without either it is on.
 - Decoder limits: hash ≤ 8192 chars, inflated JSON ≤ 16 KiB; then the shared valibot schema validates
   everything. Only known fields are read, so unknown or `__proto__` keys never reach the box.
 

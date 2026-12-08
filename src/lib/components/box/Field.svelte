@@ -28,6 +28,8 @@
 		inputAttrs?: Record<string, string>;
 		/** Advanced fields: highlights a value that differs from this default and offers a reset. */
 		defaultValue?: number;
+		/** Shown but not editable (still focusable, unlike disabled). */
+		readonly?: boolean;
 	}
 	let {
 		form,
@@ -42,7 +44,8 @@
 		controlClass,
 		errorClass,
 		inputAttrs,
-		defaultValue
+		defaultValue,
+		readonly = false
 	}: Props = $props();
 
 	// The field is keyed by its path in every parent list, so `name` never changes per instance.
@@ -88,10 +91,13 @@
 							inputmode="decimal"
 							autocomplete="off"
 							oninput={type}
+							{readonly}
 							onblur={() => (typing = null)}
 							class="{unit
 								? 'pr-10 font-heading text-2xl font-semibold tabular-nums md:text-2xl'
-								: ''} {changed ? 'border-edge shadow-[inset_0_0_0_1px_var(--edge)]' : ''}"
+								: ''} {changed ? 'border-edge shadow-[inset_0_0_0_1px_var(--edge)]' : ''} {readonly
+								? 'cursor-default border-dashed bg-muted/50 text-muted-foreground'
+								: ''}"
 						/>
 					{:else}
 						<Input {...props} {...inputAttrs} bind:value={$value as string} {placeholder} />

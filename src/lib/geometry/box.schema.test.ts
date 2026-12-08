@@ -39,14 +39,14 @@ const NO_WINDOW = { windowHeight: 0, windowWidth: 0 };
 const withAdvanced = (advanced: Partial<Advanced>, depth = 8.5): Box => ({
 	name: '',
 	slots: [{ name: '', depth }],
-	advanced: { ...DEFAULT_ADVANCED, ...advanced }
+	advanced: { ...DEFAULT_ADVANCED, autoCutouts: false, ...advanced }
 });
 
 it('every schema-valid box builds into a closed solid with positive volume', async () => {
 	const rand = rng(42);
 	let valid = 0;
 	for (let i = 0; i < 6000 && valid < 300; i++) {
-		const advanced = { ...DEFAULT_ADVANCED, window: rand() < 0.8 };
+		const advanced = { ...DEFAULT_ADVANCED, autoCutouts: false, window: rand() < 0.8 };
 		for (const k of keys) {
 			const [lo, hi] = ADVANCED_LIMITS[k];
 			const r = rand();

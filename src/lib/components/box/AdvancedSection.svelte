@@ -12,6 +12,7 @@
 	import * as v from 'valibot';
 	import { ADVANCED_LIMITS, AdvancedSchema } from '#lib/box/schema.js';
 	import { changedKeys } from '#lib/box/changed.js';
+	import { CUTOUT_KEYS, advancedDefaults, autoCutouts } from '#lib/box/cutouts.js';
 	import { DEFAULT_ADVANCED } from '#lib/box/defaults.js';
 	import type { AdvancedNumberKey, Box } from '#lib/box/types.js';
 	import { m } from '#lib/paraglide/messages.js';
@@ -21,6 +22,7 @@
 	// svelte-ignore state_referenced_locally
 	const { form } = sf;
 
+	const isAuto = (key: string) => auto && (CUTOUT_KEYS as readonly string[]).includes(key);
 	const WINDOW_KEYS = ['windowHeight', 'windowWidth', 'windowChamfer'] as const;
 	// The window fields are hidden (and unchecked) while off, so an invalid one would block Download
 	// unseen: on switching off, out-of-range or half-typed values go back to the default, and when the
@@ -33,16 +35,32 @@
 				const [lo, hi] = ADVANCED_LIMITS[k];
 				return typeof x !== 'number' || !Number.isFinite(x) || x < lo || x > hi;
 			};
-			for (const k of WINDOW_KEYS) if (bad(k)) a[k] = DEFAULT_ADVANCED[k];
+			for (const k of WINDOW_KEYS) if (bad(k)) a[k] = defaults[k];
 			const r = v.safeParse(AdvancedSchema, { ...a, window: true });
 			if (r.issues?.some((i) => v.getDotPath(i)?.startsWith('window')))
-				for (const k of WINDOW_KEYS) a[k] = DEFAULT_ADVANCED[k];
+				for (const k of WINDOW_KEYS) a[k] = defaults[k];
 		}
 		a.window = on;
 		$form.advanced = a;
 	};
 
+	const setAuto = (on: boolean) => {
+		const a = $form.advanced;
+		a.autoCutouts = on;
+		$form.advanced = a;
+	};
+
 	const changed = $derived(changedKeys($form.advanced).length);
+	const defaults = $derived(advancedDefaults($form.advanced));
+	const auto = $derived($form.advanced.autoCutouts);
+	const tooSmall = $derived(auto && autoCutouts($form.advanced) === null);
+	// In auto mode the fields hold the computed values (the schema output already does).
+	$effect(() => {
+		if (!auto) return;
+		const a = $form.advanced;
+		if (CUTOUT_KEYS.some((k) => a[k] !== defaults[k]))
+			$form.advanced = { ...a, ...Object.fromEntries(CUTOUT_KEYS.map((k) => [k, defaults[k]])) };
+	});
 
 	const groups: { help: () => string; fields: [string, () => string][] }[] = [
 		{
@@ -139,10 +157,30 @@
 							number
 							unit
 							decimals={2}
-							defaultValue={DEFAULT_ADVANCED[key as AdvancedNumberKey]}
+							defaultValue={isAuto(key) ? undefined : defaults[key as AdvancedNumberKey]}
+							readonly={isAuto(key)}
 						/>
 					{/each}
 				</div>
+				{#if g.help === m.advanced_size_help}
+					<div class="space-y-1.5">
+						<div class="flex items-center gap-3">
+							<Switch
+								id="advanced-auto"
+								checked={auto}
+								onCheckedChange={setAuto}
+								aria-describedby="advanced-auto-help"
+							/>
+							<Label for="advanced-auto" class="text-base">{m.adv_autoCutouts()}</Label>
+						</div>
+						<p id="advanced-auto-help" class="text-sm text-muted-foreground">
+							{m.advanced_auto_help()}
+						</p>
+						{#if tooSmall}
+							<p class="text-sm text-destructive" role="status">{m.advanced_auto_too_small()}</p>
+						{/if}
+					</div>
+				{/if}
 			</fieldset>
 		{/each}
 		<Button

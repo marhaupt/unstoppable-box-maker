@@ -5,6 +5,7 @@ export const DEFAULT_ADVANCED: Advanced = {
 	floor: 1.6,
 	length: 102,
 	height: 71.8,
+	autoCutouts: true,
 	cutoutDepth: 38,
 	cutoutWidth: 63.28,
 	cutoutChamfer: 8,

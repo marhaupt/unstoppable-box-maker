@@ -56,11 +56,49 @@ describe('round trip', () => {
 	});
 
 	it('keeps the window switch off, and writes the key only then', async () => {
-		const box = { ...base, advanced: { ...DEFAULT_ADVANCED, window: false, windowHeight: 20 } };
+		const box = {
+			...base,
+			advanced: { ...DEFAULT_ADVANCED, autoCutouts: false, window: false, windowHeight: 20 }
+		};
 		const hash = await encodeBox(box);
 		expect(await inflate(hash)).toMatchObject({ a: { window: false, windowHeight: 20 } });
 		expect(await decodeBox(hash)).toEqual({ ok: true, box });
 		expect(await inflate(await encodeBox(base))).not.toHaveProperty('a');
+	});
+
+	it('writes autoCutouts only when off and derives the cut-outs while on', async () => {
+		const on = { ...base, advanced: { ...DEFAULT_ADVANCED, length: 80 } };
+		const decodedOn = await decodeBox(await encodeBox(on));
+		expect(await inflate(await encodeBox(on))).toEqual({
+			n: 'Test',
+			s: [[8.5, 'a']],
+			a: { length: 80 }
+		});
+		expect(decodedOn).toMatchObject({
+			ok: true,
+			box: { advanced: { autoCutouts: true, cutoutWidth: 41.28 } }
+		});
+
+		const off = { ...base, advanced: { ...DEFAULT_ADVANCED, length: 100, autoCutouts: false } };
+		const hash = await encodeBox(off);
+		expect(await inflate(hash)).toMatchObject({ a: { length: 100, autoCutouts: false } });
+		expect(await decodeBox(hash)).toEqual({ ok: true, box: off });
+		const custom = { ...off, advanced: { ...off.advanced, cutoutDepth: 30 } };
+		expect(await decodeBox(await encodeBox(custom))).toEqual({ ok: true, box: custom });
+	});
+
+	it('decodes an old link with custom cut-out values as auto off, values kept', async () => {
+		const hash = await deflate(JSON.stringify({ s: [5], a: { cutoutDepth: 30 } }));
+		expect(await decodeBox(hash)).toMatchObject({
+			ok: true,
+			box: { advanced: { autoCutouts: false, cutoutDepth: 30, cutoutWidth: 63.28 } }
+		});
+		// A link without cut-out keys (or only a window switch) is auto.
+		for (const a of [{ wall: 2 }, { window: false }, undefined])
+			expect(await decodeBox(await deflate(JSON.stringify({ s: [5], a })))).toMatchObject({
+				ok: true,
+				box: { advanced: { autoCutouts: true } }
+			});
 	});
 
 	it('keeps non-default advanced values', async () => {
@@ -79,7 +117,7 @@ describe('worst case', () => {
 		const box: Box = {
 			name: name(99).slice(0, 60),
 			slots: Array.from({ length: MAX_SLOTS }, (_, i) => ({ name: name(i), depth: 99.9 })),
-			advanced: { ...DEFAULT_ADVANCED, wall: 1.1, floor: 1.1 }
+			advanced: { ...DEFAULT_ADVANCED, wall: 1.1, floor: 1.1, windowHeight: 17.1 } // auto: 16 + floor
 		};
 		const hash = await encodeBox(box);
 		expect(hash.length).toBeLessThanOrEqual(MAX_HASH_LENGTH);
@@ -166,6 +204,9 @@ describe('untrusted values', () => {
 	it('rejects inconsistent advanced params', async () => {
 		expect(await bad({ s: [5], a: { windowHeight: 40 } })).toBe(false);
 		expect(await bad({ s: [5], a: { cutoutWidth: 200 } })).toBe(false);
+		expect(await bad({ s: [5], a: { autoCutouts: 'yes' } })).toBe(false);
+		expect(await bad({ s: [5], a: { autoCutouts: 0 } })).toBe(false);
+		expect(await bad({ s: [5], a: { autoCutouts: null } })).toBe(false);
 		expect(await bad({ s: [5], a: { windowChamfer: 40 } })).toBe(false);
 	});
 	it('drops unknown keys and ignores __proto__', async () => {

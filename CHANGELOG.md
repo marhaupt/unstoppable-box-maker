@@ -5,6 +5,7 @@
 ### Functional
 
 - The Inserts list links to the Dungeon Crawler Carl: Unstoppable expansions insert on MakerWorld.
+- Cut-outs resize automatically with the box length and height; switch Auto cut-outs off to set them by hand; boxes down to about 42 mm high and 34 mm long keep their cut-outs.
 
 ## 1.0 — 2026-12-06
 

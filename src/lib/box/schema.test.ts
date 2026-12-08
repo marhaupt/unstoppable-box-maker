@@ -5,7 +5,9 @@ import { AdvancedSchema } from './schema';
 
 const NO_CUTOUT = { cutoutDepth: 0, cutoutWidth: 0 };
 const NO_WINDOW = { windowHeight: 0, windowWidth: 0 };
-const ok = (a: object) => v.safeParse(AdvancedSchema, { ...DEFAULT_ADVANCED, ...a }).success;
+// These tests set the cut-out fields by hand, so auto is off.
+const ok = (a: object) =>
+	v.safeParse(AdvancedSchema, { ...DEFAULT_ADVANCED, autoCutouts: false, ...a }).success;
 
 it('cross-field checks are exact at the boundary despite float arithmetic', () => {
 	// 100 - 81.4 = 18.599999999999994 in floats; the bridge is exactly 1 mm.

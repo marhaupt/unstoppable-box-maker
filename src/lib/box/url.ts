@@ -1,4 +1,5 @@
 import * as v from 'valibot';
+import { CUTOUT_KEYS } from './cutouts';
 import { DEFAULT_ADVANCED } from './defaults';
 import { BoxSchema } from './schema';
 import type { Advanced, Box } from './types';
@@ -56,8 +57,11 @@ const fromBase64Url = (s: string) => {
 
 export const encodeBox = async (box: Box): Promise<string> => {
 	const a: Record<string, number | boolean> = {};
-	for (const k of ADVANCED_KEYS)
+	for (const k of ADVANCED_KEYS) {
+		// Auto cut-outs are derived from the box size, so they are not written.
+		if (box.advanced.autoCutouts && (CUTOUT_KEYS as readonly string[]).includes(k)) continue;
 		if (box.advanced[k] !== DEFAULT_ADVANCED[k]) a[k] = box.advanced[k];
+	}
 	const compact = {
 		...(box.name && { n: box.name }),
 		s: box.slots.map((s) => (s.name ? [s.depth, s.name] : s.depth)),
@@ -101,6 +105,13 @@ export const decodeBox = async (hash: string): Promise<DecodeResult> => {
 		// Only known keys are copied, so __proto__ / constructor never reach the result.
 		const advanced: Record<string, unknown> = { ...DEFAULT_ADVANCED };
 		for (const k of ADVANCED_KEYS) if (raw.a && Object.hasOwn(raw.a, k)) advanced[k] = raw.a[k];
+		// Links from before auto cut-outs carry their own cut-out sizes: keep them.
+		if (
+			raw.a &&
+			!Object.hasOwn(raw.a, 'autoCutouts') &&
+			CUTOUT_KEYS.some((k) => Object.hasOwn(raw.a!, k))
+		)
+			advanced.autoCutouts = false;
 
 		const parsed = v.safeParse(BoxSchema, {
 			name: raw.n ?? '',

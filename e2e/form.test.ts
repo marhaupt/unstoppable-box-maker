@@ -51,6 +51,7 @@ test('invalid depth shows the error', async ({ page }) => {
 
 test('advanced section: cross-field error and reset', async ({ page }) => {
 	await page.getByRole('button', { name: 'Advanced' }).click();
+	await page.getByRole('switch', { name: 'Auto cut-outs' }).click();
 	await page.getByLabel('Bottom cut-out height').fill('40');
 	await expect(page.getByText(/cut-out is too deep/)).toBeVisible();
 	await page.getByRole('button', { name: 'Reset to defaults' }).click();

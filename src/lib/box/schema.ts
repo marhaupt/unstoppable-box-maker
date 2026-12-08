@@ -1,4 +1,5 @@
 import * as v from 'valibot';
+import { resolveAdvanced } from './cutouts';
 import type { AdvancedNumberKey } from './types';
 
 export { boxWidth } from './defaults';
@@ -72,6 +73,7 @@ export const AdvancedSchema = v.pipe(
 		floor: num(...L.floor, 2),
 		length: num(...L.length, 2),
 		height: num(...L.height, 2),
+		autoCutouts: v.boolean('err_invalid'),
 		cutoutDepth: num(...L.cutoutDepth, 2),
 		cutoutWidth: num(...L.cutoutWidth, 2),
 		cutoutChamfer: num(...L.cutoutChamfer, 2),
@@ -81,6 +83,8 @@ export const AdvancedSchema = v.pipe(
 		windowWidth: num(...L.windowWidth, 2),
 		windowChamfer: num(...L.windowChamfer, 2)
 	}),
+	// Auto cut-outs replace the cut-out fields first, so every check below sees the resolved box.
+	v.transform(resolveAdvanced),
 	// Cut-out bottom stays above the window top and the floor. The window may cut the floor.
 	v.forward(
 		v.partialCheck(
