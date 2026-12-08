@@ -131,7 +131,7 @@ test('the How to use dialog opens, traps focus, closes on Escape and returns foc
 	await expect(button).toBeFocused();
 });
 
-test('the Inserts dialog links to MakerWorld and marks the work in progress', async ({ page }) => {
+test('the Inserts dialog links both inserts to MakerWorld', async ({ page }) => {
 	await page.goto('/', { waitUntil: 'networkidle' });
 	await page.getByRole('button', { name: 'Inserts' }).click();
 	const dialog = page.getByRole('dialog', { name: 'Related inserts' });
@@ -142,8 +142,11 @@ test('the Inserts dialog links to MakerWorld and marks the work in progress', as
 	);
 	await expect(link).toHaveAttribute('target', '_blank');
 	await expect(link).toHaveAttribute('rel', /noopener/);
-	await expect(dialog.getByText('Work in progress')).toBeVisible();
-	await expect(dialog.getByRole('link')).toHaveCount(1);
+	await expect(dialog.getByRole('link', { name: /expansions insert/ })).toHaveAttribute(
+		'href',
+		'https://makerworld.com/en/models/3770286-dcc-unstoppable-expansions-insert'
+	);
+	await expect(dialog.getByRole('link')).toHaveCount(2);
 });
 
 for (const width of [360, 390, 768]) {

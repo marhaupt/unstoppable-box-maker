@@ -15,9 +15,10 @@ export const RELATED: RelatedInsert[] = [
 		status: 'published'
 	},
 	{
-		title: 'Dungeon Crawler Carl: Unstoppable insert',
-		description: 'A full insert for the Dungeon Crawler Carl edition.',
-		url: null,
-		status: 'wip'
+		title: 'Dungeon Crawler Carl: Unstoppable expansions insert',
+		description:
+			'The full insert for the Dungeon Crawler Carl edition and its expansions, on MakerWorld.',
+		url: 'https://makerworld.com/en/models/3770286-dcc-unstoppable-expansions-insert',
+		status: 'published'
 	}
 ];

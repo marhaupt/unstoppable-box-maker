@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Functional
+
+- The Inserts list links to the Dungeon Crawler Carl: Unstoppable expansions insert on MakerWorld.
+
 ## 1.0 — 2026-12-06
 
 ### Functional
